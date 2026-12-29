@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Chữ To" />
+    <title>Trò Chuyện Chữ To — Điện Thoại &amp; Máy Tính (45px – 128px)</title>
+    <style>
+      :root {
+        --font-sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+          'Helvetica Neue', Arial, sans-serif;
+        --font-size: 60px;
+        --radius: 18px;
+        --transition: 160ms ease;
+
+        --bg: #080b12;
+        --surface: #111827;
+        --surface-elevated: #182235;
+        --surface-live: #13233b;
+        --surface-bar: rgba(11, 16, 27, 0.96);
+        --text: #ffffff;
+        --text-muted: #b3c0d4;
+        --border: #27344a;
+        --border-strong: #3b4f70;
+        --accent: #38bdf8;
+        --accent-hover: #7dd3fc;
+        --accent-text: #041522;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      }
+
+      html[data-theme='light'] {
+        --bg: #ffffff;
+        --surface: #f3f6fb;
+        --surface-elevated: #e8eef7;
+        --surface-live: #e5f3ff;
+        --surface-bar: rgba(255, 255, 255, 0.97);
+        --text: #090d16;
+        --text-muted: #3f4d63;
+        --border: #c5d1e0;
+        --border-strong: #8fa3be;
+        --accent: #0369a1;
+        --accent-hover: #0284c7;
+        --accent-text: #ffffff;
+        --success: #15803d;
+        --warning: #b45309;
+        --danger: #dc2626;
+        --shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+      }
+
+      html[data-theme='yellow'] {
+        --bg: #000000;
+        --surface: #0b0b00;
+        --surface-elevated: #171600;
+        --surface-live: #1f1c00;
+        --surface-bar: rgba(0, 0, 0, 0.98);
+        --text: #ffe600;
+        --text-muted: #fff48a;
+        --border: #ffe600;
+        --border-strong: #ffe600;
+        --accent: #ffe600;
+        --accent-hover: #fff166;
+        --accent-text: #000000;
+        --success: #7cff6b;
+        --warning: #ffb800;
+        --danger: #ff5959;
+        --shadow: 0 0 0 2px #ffe600;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        height: 100dvh;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button, input, select { font-family: inherit; }
+
+      /* Desktop Topbar */
+      .topbar {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px 14px;
+        padding: max(10px, env(safe-area-inset-top)) 18px 10px;
+        background: var(--surface-bar);
+        border-bottom: 1.5px solid var(--border);
+        z-index: 20;
+      }
+
+      /* Compact Mobile Topbar (shown <= 768px) */
+      .mobile-topbar {
+        display: none;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: max(8px, env(safe-area-inset-top)) 10px 8px;
+        background: var(--surface-bar);
+        border-bottom: 1.5px solid var(--border);
+        z-index: 21;
+      }
+      .mobile-group {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      body.toolbar-collapsed .topbar,
+      body.toolbar-collapsed .mobile-topbar,
+      body.toolbar-collapsed .speaker-tabs-bar,
+      body.toolbar-collapsed .mic-bar { display: none !important; }
+
+      .topbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+      .brand-icon {
+        width: 34px; height: 34px; border-radius: 10px;
+        background: var(--accent); color: var(--accent-text);
+        display: grid; place-items: center; flex-shrink: 0;
+      }
+
+      /* Microphone Input Bar */
+      .mic-bar {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 14px;
+        padding: 7px 18px;
+        background: var(--bg);
+        border-bottom: 1.5px solid var(--border);
+        z-index: 19;
+      }
+      .mic-bar-left, .mic-bar-right {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      }
+      .mic-label-tag {
+        font-size: 13px; font-weight: 800; color: var(--text-muted);
+        text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap;
+      }
+      .mic-select {
+        max-width: 300px; min-width: 185px;
+        padding: 6px 10px; border-radius: 10px;
+        border: 1.5px solid var(--border-strong);
+        background: var(--surface); color: var(--text);
+        font-size: 14px; font-weight: 700; cursor: pointer;
+      }
+      .vu-meter {
+        display: inline-flex; align-items: flex-end; gap: 3px;
+        height: 22px; padding: 3px 8px; border-radius: 8px;
+        background: var(--surface); border: 1.5px solid var(--border);
+      }
+      .vu-meter span {
+        width: 5px; height: 4px; border-radius: 3px;
+        background: var(--border-strong);
+        transition: height 60ms linear, background 80ms linear;
+      }
+      .iphone-badge {
+        display: none; align-items: center; gap: 6px; padding: 4px 10px;
+        border-radius: 999px; background: rgba(34, 197, 94, 0.16);
+        border: 1.5px solid var(--success); color: var(--success);
+        font-size: 13px; font-weight: 800;
+      }
+      .iphone-badge.visible { display: inline-flex; }
+      .mic-note { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+
+      /* Multi-Speaker Editable Tabs Bar */
+      .speaker-tabs-bar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 18px;
+        background: var(--surface);
+        border-bottom: 2px solid var(--border);
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        z-index: 18;
+      }
+      .speaker-tabs-bar::-webkit-scrollbar { display: none; }
+      .speaker-tabs-label {
+        font-size: 13px; font-weight: 800; color: var(--text-muted);
+        text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; margin-right: 4px;
+      }
+      .speaker-tabs-list {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1 1 auto;
+      }
+      .speaker-tab {
+        --tab-color: #38bdf8;
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 5px 10px 5px 8px; border-radius: 999px;
+        border: 2px solid var(--border); background: var(--bg); color: var(--text-muted);
+        font-size: 15px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+        transition: border-color var(--transition), background var(--transition);
+      }
+      .speaker-tab:hover { border-color: var(--border-strong); color: var(--text); }
+      .speaker-tab.active {
+        border-color: var(--tab-color); background: var(--surface-elevated); color: var(--text);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--tab-color) 30%, transparent);
+      }
+      .tab-color-btn {
+        width: 18px; height: 18px; border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        background: var(--tab-color); padding: 0; cursor: pointer; flex-shrink: 0;
+      }
+      .tab-name-label {
+        white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; padding: 2px;
+      }
+      .tab-name-input {
+        width: 108px; min-width: 68px; max-width: 190px;
+        padding: 3px 8px; border-radius: 8px;
+        border: 1.5px solid var(--border-strong); background: var(--bg); color: var(--text);
+        font-size: 15px; font-weight: 800; outline: none;
+      }
+      .tab-name-input:focus { border-color: var(--tab-color); }
+      .tab-remove-btn {
+        width: 22px; height: 22px; border-radius: 50%; border: none;
+        background: transparent; color: var(--text-muted); font-size: 16px; font-weight: 800;
+        display: grid; place-items: center; cursor: pointer; padding: 0;
+      }
+      .tab-remove-btn:hover { background: var(--danger); color: #ffffff; }
+      .add-tab-btn {
+        padding: 6px 12px; border-radius: 999px; border: 1.5px dashed var(--border-strong);
+        background: transparent; color: var(--accent); font-size: 14px; font-weight: 800;
+        cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      }
+      .add-tab-btn:hover { background: var(--surface-elevated); border-style: solid; border-color: var(--accent); }
+
+      /* Controls */
+      .control-box {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 4px 8px; border-radius: 12px;
+        background: var(--surface); border: 1.5px solid var(--border);
+      }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        padding: 7px 12px; border-radius: 10px;
+        border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+        font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
+        transition: background var(--transition), border-color var(--transition), transform 90ms ease;
+      }
+      .btn:hover { background: var(--surface-elevated); border-color: var(--border-strong); }
+      .btn:active { transform: scale(0.97); }
+      .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+      .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+      .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+      .btn-danger-active {
+        background: var(--danger); color: #ffffff; border-color: var(--danger);
+        animation: pulseBtn 1.5s infinite;
+      }
+      .btn-compact { padding: 6px 10px; min-width: 36px; }
+      .btn-xl { padding: 14px 22px; font-size: 19px; border-radius: 16px; }
+
+      .font-slider { width: 112px; accent-color: var(--accent); cursor: pointer; }
+      .font-readout {
+        min-width: 50px; text-align: center; font-size: 15px; font-weight: 800;
+        color: var(--accent); font-variant-numeric: tabular-nums;
+      }
+      .preset-row { display: inline-flex; gap: 4px; }
+      .preset-btn {
+        padding: 4px 8px; border-radius: 8px; border: 1.5px solid transparent;
+        background: transparent; color: var(--text-muted); font-size: 13px; font-weight: 700; cursor: pointer;
+      }
+      .preset-btn:hover { background: var(--surface-elevated); color: var(--text); }
+      .preset-btn.active { background: var(--accent); color: var(--accent-text); }
+
+      .segmented {
+        display: inline-flex; padding: 3px; border-radius: 12px;
+        background: var(--surface); border: 1.5px solid var(--border); gap: 3px;
+      }
+      .seg-btn {
+        padding: 6px 11px; border-radius: 9px; border: none;
+        background: transparent; color: var(--text-muted); font-size: 13.5px; font-weight: 700; cursor: pointer;
+      }
+      .seg-btn.active { background: var(--accent); color: var(--accent-text); }
+
+      .reveal-toolbar-btn {
+        position: fixed; top: max(10px, env(safe-area-inset-top)); right: 12px;
+        z-index: 30; opacity: 0.82; display: none;
+      }
+      body.toolbar-collapsed .reveal-toolbar-btn { display: inline-flex; }
+
+      /* Main Stage */
+      .stage {
+        position: relative; flex: 1 1 auto; overflow-y: auto; overflow-x: hidden;
+        padding: 20px clamp(14px, 3vw, 48px) 120px;
+        scroll-behavior: smooth;
+      }
+      .feed-container {
+        max-width: 1560px; margin: 0 auto; display: flex; flex-direction: column;
+        gap: clamp(14px, 2vw, 24px);
+      }
+
+      .empty-state {
+        margin: auto; width: 100%; max-width: 1200px; text-align: center;
+        padding: 28px 20px; border-radius: 24px;
+        background: var(--surface); border: 2px dashed var(--border-strong);
+        display: flex; flex-direction: column; align-items: center; gap: 16px;
+      }
+      .empty-state h1 { margin: 0; font-size: clamp(26px, 4vw, 48px); line-height: 1.25; }
+      .empty-state > p { margin: 0; font-size: clamp(16px, 2vw, 23px); line-height: 1.45; color: var(--text-muted); }
+      .sample-preview-card {
+        width: 100%; text-align: left; padding: 16px 20px; border-radius: 18px;
+        background: var(--bg); border: 2px solid var(--border); border-left: 10px solid var(--accent);
+      }
+      .sample-preview-label { font-size: 15px; font-weight: 800; color: var(--text-muted); margin-bottom: 8px; }
+      .empty-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+      /* Message Cards (45px – 128px text) */
+      .msg-card {
+        --speaker-color: #38bdf8;
+        background: var(--surface); border: 2px solid var(--border);
+        border-left: 10px solid var(--speaker-color); border-radius: var(--radius);
+        padding: clamp(14px, 1.8vw, 26px) clamp(16px, 2.4vw, 34px);
+        animation: slideIn 180ms ease-out;
+      }
+      .msg-card.is-interim {
+        background: var(--surface-live); border-style: dashed;
+        border-left-style: solid; border-color: var(--speaker-color);
+      }
+      .msg-meta {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 10px; margin-bottom: 8px;
+      }
+      .speaker-tag {
+        display: inline-flex; align-items: center; gap: 9px;
+        font-size: clamp(18px, calc(var(--font-size) * 0.42), 38px);
+        font-weight: 800;
+      }
+      .speaker-dot {
+        width: clamp(13px, calc(var(--font-size) * 0.24), 24px);
+        height: clamp(13px, calc(var(--font-size) * 0.24), 24px);
+        border-radius: 50%; background: var(--speaker-color); flex-shrink: 0;
+      }
+      .live-badge {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 4px 12px; border-radius: 999px;
+        background: var(--speaker-color); color: #051019;
+        font-size: clamp(13px, calc(var(--font-size) * 0.26), 22px);
+        font-weight: 800; white-space: nowrap;
+      }
+      .msg-time {
+        font-size: clamp(14px, calc(var(--font-size) * 0.24), 20px);
+        font-weight: 600; color: var(--text-muted);
+      }
+      .msg-text, .empty-state .sample-preview-text {
+        margin: 0;
+        font-size: var(--font-size);
+        font-weight: 700;
+        line-height: 1.42;
+        letter-spacing: -0.01em;
+        color: var(--text);
+        word-break: break-word;
+        overflow-wrap: anywhere;
+      }
+      .typing-cursor {
+        display: inline-block; width: 0.12em; height: 0.9em; margin-left: 0.14em;
+        vertical-align: -0.08em; border-radius: 4px; background: var(--speaker-color);
+        animation: blink 0.9s step-end infinite;
+      }
+
+      /* Jump to Latest Button */
+      .jump-latest-btn {
+        position: fixed;
+        bottom: 92px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 25;
+        padding: 11px 20px;
+        border-radius: 999px;
+        font-size: 16px;
+        font-weight: 800;
+        box-shadow: var(--shadow);
+        display: none;
+      }
+      .jump-latest-btn.visible { display: inline-flex; }
+
+      /* Mobile Thumb-Friendly Bottom Mic Dock (shown <= 768px) */
+      .mobile-mic-dock {
+        display: none;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+        background: var(--surface-bar);
+        border-top: 2px solid var(--border);
+        z-index: 24;
+      }
+      .mobile-mic-main {
+        flex: 1 1 auto;
+        height: 58px;
+        border-radius: 999px;
+        border: 2px solid transparent;
+        font-size: 18px;
+        font-weight: 900;
+        letter-spacing: 0.01em;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        cursor: pointer;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .mobile-undo-btn {
+        height: 58px;
+        min-width: 58px;
+        padding: 0 14px;
+        border-radius: 999px;
+        font-size: 18px;
+        font-weight: 800;
+      }
+
+      /* Modals (Settings Drawer on Mobile + Continuity iPhone Guide) */
+      .modal-backdrop {
+        position: fixed; inset: 0; z-index: 40;
+        background: rgba(2, 6, 14, 0.78); backdrop-filter: blur(6px);
+        display: none; align-items: center; justify-content: center; padding: 16px;
+      }
+      .modal-backdrop.open { display: flex; }
+      .modal-card {
+        width: min(720px, 100%); max-height: 88dvh; overflow-y: auto;
+        background: var(--surface); border: 2px solid var(--border-strong);
+        border-radius: 24px; padding: 22px 24px; box-shadow: var(--shadow);
+      }
+      .modal-header {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; margin-bottom: 16px;
+      }
+      .modal-header h2 { margin: 0; font-size: 22px; }
+      .guide-steps {
+        margin: 0; padding-left: 22px; display: flex; flex-direction: column;
+        gap: 11px; font-size: 16px; line-height: 1.5;
+      }
+      .guide-tip {
+        margin-top: 14px; padding: 12px 15px; border-radius: 14px;
+        background: var(--surface-elevated); border: 1.5px solid var(--border);
+        font-size: 14.5px; line-height: 1.5; color: var(--text-muted);
+      }
+      .guide-tip strong { color: var(--text); }
+
+      .drawer-section {
+        display: flex; flex-direction: column; gap: 10px;
+        padding: 14px 0; border-bottom: 1.5px solid var(--border);
+      }
+      .drawer-section:last-child { border-bottom: none; padding-bottom: 0; }
+      .drawer-title {
+        font-size: 13px; font-weight: 800; color: var(--text-muted);
+        text-transform: uppercase; letter-spacing: 0.04em;
+      }
+      .drawer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+      .toast {
+        position: fixed; bottom: 88px; right: 16px; left: 16px; margin: 0 auto;
+        z-index: 45; max-width: 460px; text-align: center;
+        padding: 12px 16px; border-radius: 14px; background: var(--surface-elevated);
+        border: 2px solid var(--accent); color: var(--text); font-size: 15px; font-weight: 700;
+        box-shadow: var(--shadow); display: none;
+      }
+      .toast.visible { display: block; }
+
+      /* =====================================================================
+         MOBILE / PHONE-ONLY RESPONSIVE MODE (<= 768px)
+         Maximizes screen space for 45px–128px giant Vietnamese text!
+         ===================================================================== */
+      @media (max-width: 768px) {
+        .topbar,
+        .mic-bar { display: none; }
+        .mobile-topbar { display: flex; }
+        .mobile-mic-dock { display: flex; }
+
+        .speaker-tabs-bar {
+          padding: 7px 10px;
+          gap: 6px;
+        }
+        .speaker-tabs-label { display: none; }
+        .speaker-tabs-list {
+          flex-wrap: nowrap;
+          flex: 0 0 auto;
+        }
+        .speaker-tab {
+          font-size: 14px;
+          padding: 4px 8px 4px 7px;
+        }
+        .tab-name-input { font-size: 14px; }
+
+        .stage {
+          padding: 14px 12px 32px;
+        }
+        .empty-state {
+          padding: 20px 14px;
+          gap: 12px;
+        }
+        .empty-actions .btn-xl {
+          width: 100%;
+          padding: 12px 16px;
+          font-size: 17px;
+        }
+        .msg-card {
+          border-left-width: 8px;
+          padding: 12px 14px;
+        }
+      }
+
+      @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+      @keyframes pulseBtn {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+        50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Desktop Full Topbar -->
+    <header class="topbar">
+      <div class="topbar-group">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">🎤</div>
+          <span>Trò Chuyện Chữ To</span>
+        </div>
+      </div>
+
+      <div class="topbar-group">
+        <div class="control-box">
+          <button type="button" class="btn btn-compact" id="fontDownBtn" title="Giảm cỡ chữ (-)">A−</button>
+          <input type="range" id="fontSlider" class="font-slider" min="45" max="128" step="1" value="60" />
+          <button type="button" class="btn btn-compact" id="fontUpBtn" title="Tăng cỡ chữ (+)">A+</button>
+          <span class="font-readout" id="fontValue">60px</span>
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-size="45">45</button>
+            <button type="button" class="preset-btn active" data-size="60">60</button>
+            <button type="button" class="preset-btn" data-size="80">80</button>
+            <button type="button" class="preset-btn" data-size="100">100</button>
+            <button type="button" class="preset-btn" data-size="120">120</button>
+          </div>
+        </div>
+
+        <div class="segmented">
+          <button type="button" class="seg-btn active" data-theme-choice="dark">Tối</button>
+          <button type="button" class="seg-btn" data-theme-choice="light">Sáng</button>
+          <button type="button" class="seg-btn" data-theme-choice="yellow">Vàng/Đen</button>
+        </div>
+      </div>
+
+      <div class="topbar-group">
+        <button type="button" class="btn btn-primary" id="micBtn">🎤 Bắt đầu nói (vi-VN)</button>
+        <button type="button" class="btn" id="undoBtn" disabled title="Xóa câu vừa nói">↩ Xóa câu cuối</button>
+        <button type="button" class="btn" id="demoBtn">Xem thử</button>
+        <button type="button" class="btn" id="exportBtn">Lưu chữ</button>
+        <button type="button" class="btn" id="clearBtn">Xóa hết</button>
+        <button type="button" class="btn" id="fullscreenBtn">Toàn màn hình</button>
+        <button type="button" class="btn btn-compact" id="collapseBarBtn" title="Ẩn thanh điều khiển">▲</button>
+      </div>
+    </header>
+
+    <!-- Compact Phone/Tablet Topbar (<= 768px) -->
+    <header class="mobile-topbar" aria-label="Điều khiển nhanh trên điện thoại">
+      <div class="mobile-group">
+        <button type="button" class="btn btn-compact" id="mFontDownBtn" aria-label="Giảm cỡ chữ">A−</button>
+        <span class="font-readout" id="mFontValue">60px</span>
+        <button type="button" class="btn btn-compact" id="mFontUpBtn" aria-label="Tăng cỡ chữ">A+</button>
+      </div>
+      <div class="mobile-group">
+        <button type="button" class="btn btn-compact" id="mThemeCycleBtn" title="Đổi giao diện Tối / Sáng / Vàng-Đen">
+          🌙 Tối
+        </button>
+        <button type="button" class="btn btn-compact" id="mSettingsBtn" title="Mở cài đặt đầy đủ">⚙</button>
+        <button type="button" class="btn btn-compact" id="mCollapseBtn" title="Ẩn thanh trên để chữ đầy màn hình">▲</button>
+      </div>
+    </header>
+
+    <!-- Desktop Microphone Input Picker + Live VU Meter -->
+    <div class="mic-bar" aria-label="Chọn nguồn Micro">
+      <div class="mic-bar-left">
+        <span class="mic-label-tag">Nguồn Micro:</span>
+        <select id="micSelect" class="mic-select" aria-label="Chọn thiết bị Micro">
+          <option value="default">Mặc định hệ thống (nhấn 🔄 để quét Micro)</option>
+        </select>
+        <button type="button" class="btn btn-compact" id="refreshMicsBtn" title="Quét lại Micro iPhone / Bluetooth">
+          🔄 Quét Micro
+        </button>
+        <div class="vu-meter" id="vuMeter" title="Mức âm thanh trực tiếp từ Micro đang chọn">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <span class="iphone-badge" id="iphoneDetectedBadge">📱 Đã nhận Micro iPhone!</span>
+      </div>
+      <div class="mic-bar-right">
+        <span class="mic-note" id="micStatusNote">Hỗ trợ Micro iPhone (Continuity), AirPods &amp; Micro Bluetooth</span>
+        <button type="button" class="btn" id="iphoneGuideBtn">📱 Cách dùng Micro iPhone</button>
+      </div>
+    </div>
+
+    <!-- Multi-Speaker Editable Tabs Bar (Horizontal swipe on mobile!) -->
+    <nav class="speaker-tabs-bar" aria-label="Danh sách thẻ người nói">
+      <span class="speaker-tabs-label">Người nói:</span>
+      <div class="speaker-tabs-list" id="speakerTabsList"></div>
+      <button type="button" class="add-tab-btn" id="addSpeakerBtn" title="Thêm thẻ người nói mới">
+        + Thêm
+      </button>
+    </nav>
+
+    <button type="button" class="btn btn-primary reveal-toolbar-btn" id="expandBarBtn">
+      ▼ Hiện thanh
+    </button>
+
+    <!-- Main Giant-Font Conversation Stage -->
+    <main class="stage" id="stage" aria-live="polite">
+      <div class="feed-container">
+        <section class="empty-state" id="emptyState">
+          <h1>Trò Chuyện Chữ To</h1>
+          <p>
+            Chọn thẻ người nói ở trên (sửa tên trực tiếp hoặc bấm <strong>+ Thêm</strong>),
+            rồi chạm nút <strong>Micro</strong> để nói tiếng Việt với cỡ chữ lớn (45px – 128px).
+          </p>
+          <div class="sample-preview-card">
+            <div class="sample-preview-label">Xem trước cỡ chữ (<span id="previewFontTag">60px</span>):</div>
+            <p class="sample-preview-text">Xin chào cả nhà, hôm nay mọi người khỏe không?</p>
+          </div>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-primary btn-xl" id="emptyMicBtn">🎤 Bắt Đầu Nói Tiếng Việt</button>
+            <button type="button" class="btn btn-xl" id="emptyDemoBtn">Xem Thử Hội Thoại Mẫu</button>
+            <button type="button" class="btn btn-xl" id="emptyIphoneBtn">📱 Hướng Dẫn Micro iPhone</button>
+          </div>
+        </section>
+
+        <div id="messagesList" class="feed-container"></div>
+        <div id="interimSlot"></div>
+      </div>
+    </main>
+
+    <button type="button" class="btn btn-primary jump-latest-btn" id="jumpLatestBtn">
+      ⬇ Câu mới nhất
+    </button>
+
+    <!-- Mobile Thumb-Friendly Bottom Mic Dock (<= 768px) -->
+    <div class="mobile-mic-dock" aria-label="Nút Micro lớn dưới màn hình">
+      <button type="button" class="mobile-mic-main btn-primary" id="mMicBtn">
+        🎤 CHẠM ĐỂ NÓI (Tiếng Việt)
+      </button>
+      <button type="button" class="btn mobile-undo-btn" id="mUndoBtn" disabled title="Xóa câu vừa nói">
+        ↩
+      </button>
+    </div>
+
+    <!-- Mobile Settings Drawer Modal -->
+    <div class="modal-backdrop" id="mobileSettingsModal" role="dialog" aria-modal="true" aria-labelledby="mSettingsTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="mSettingsTitle">⚙ Cài Đặt Màn Hình &amp; Micro</h2>
+          <button type="button" class="btn" id="closeSettingsBtn">Đóng</button>
+        </div>
+
+        <div class="drawer-section">
+          <span class="drawer-title">Cỡ chữ lớn (45px – 128px)</span>
+          <div class="drawer-row">
+            <input type="range" id="mFontSlider" class="font-slider" style="flex: 1" min="45" max="128" step="1" value="60" />
+            <span class="font-readout" id="mDrawerFontValue">60px</span>
+          </div>
+          <div class="drawer-row">
+            <button type="button" class="btn btn-compact m-preset" data-size="45">45px</button>
+            <button type="button" class="btn btn-compact m-preset" data-size="60">60px</button>
+            <button type="button" class="btn btn-compact m-preset" data-size="80">80px</button>
+            <button type="button" class="btn btn-compact m-preset" data-size="100">100px</button>
+            <button type="button" class="btn btn-compact m-preset" data-size="120">120px</button>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <span class="drawer-title">Giao diện tương phản cao</span>
+          <div class="drawer-row">
+            <button type="button" class="btn m-theme-btn" data-theme-choice="dark">🌙 Tối</button>
+            <button type="button" class="btn m-theme-btn" data-theme-choice="light">☀️ Sáng</button>
+            <button type="button" class="btn m-theme-btn" data-theme-choice="yellow">💛 Vàng/Đen</button>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <span class="drawer-title">Tiện ích hội thoại</span>
+          <div class="drawer-row">
+            <button type="button" class="btn" id="mDemoBtn">Xem thử mẫu</button>
+            <button type="button" class="btn" id="mExportBtn">Lưu chữ (.txt)</button>
+            <button type="button" class="btn" id="mClearBtn">Xóa màn hình</button>
+            <button type="button" class="btn" id="mGuideBtn">📱 Hướng dẫn Micro iPhone</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Apple Continuity & Phone-Only Guide Modal -->
+    <div class="modal-backdrop" id="iphoneGuideModal" role="dialog" aria-modal="true" aria-labelledby="iphoneGuideTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="iphoneGuideTitle">📱 Dùng Micro iPhone (Độc Lập hoặc Kết Nối Mac)</h2>
+          <button type="button" class="btn" id="closeGuideBtn">Đóng (Esc)</button>
+        </div>
+
+        <ol class="guide-steps">
+          <li>
+            <strong>Dùng ngay trên iPhone/iPad (không cần máy tính):</strong> Tải tệp HTML này lên trang web HTTPS miễn phí (GitHub Pages / Cloudflare Pages / Netlify), mở bằng <strong>Safari</strong> → bấm <em>Chia sẻ → Thêm vào Màn hình chính</em>. Đảm bảo đã bật <em>Cài đặt → Cài đặt chung → Bàn phím → Đọc chính tả (Enable Dictation)</em>.
+          </li>
+          <li>
+            <strong>Hoặc dùng iPhone làm Micro không dây cho Mac (Apple Continuity):</strong> Đăng nhập cùng Apple ID trên Mac và iPhone, bật <strong>Wi-Fi + Bluetooth</strong>, bật <em>Continuity Camera</em> trên iPhone, rồi chọn <strong>iPhone Microphone</strong> trong <em>System Settings → Sound → Input</em> trên Mac.
+          </li>
+          <li>
+            <strong>Dùng tai nghe AirPods / Micro hội nghị Bluetooth:</strong> Ghép nối Bluetooth với điện thoại hoặc máy tính rồi bấm <strong>🎤 Bắt đầu nói</strong> — ứng dụng tự động thu âm từ Micro Bluetooth!
+          </li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      (function () {
+        const PALETTE = [
+          '#38BDF8',
+          '#4ADE80',
+          '#FBBF24',
+          '#F472B6',
+          '#A78BFA',
+          '#FB923C',
+          '#2DD4BF',
+          '#F87171',
+        ];
+
+        const DEFAULT_SPEAKERS = [
+          { id: 'spk-1', name: 'Cô Lan', color: '#38BDF8' },
+          { id: 'spk-2', name: 'Bác Minh', color: '#4ADE80' },
+          { id: 'spk-3', name: 'Chú Hùng', color: '#FBBF24' },
+          { id: 'spk-4', name: 'Con Tâm', color: '#F472B6' },
+        ];
+
+        const THEMES = ['dark', 'light', 'yellow'];
+        const THEME_LABELS = { dark: '🌙 Tối', light: '☀️ Sáng', yellow: '💛 Vàng/Đen' };
+
+        const els = {
+          stage: document.getElementById('stage'),
+          emptyState: document.getElementById('emptyState'),
+          messagesList: document.getElementById('messagesList'),
+          interimSlot: document.getElementById('interimSlot'),
+          speakerTabsList: document.getElementById('speakerTabsList'),
+          addSpeakerBtn: document.getElementById('addSpeakerBtn'),
+          jumpLatestBtn: document.getElementById('jumpLatestBtn'),
+
+          micSelect: document.getElementById('micSelect'),
+          refreshMicsBtn: document.getElementById('refreshMicsBtn'),
+          vuBars: [...document.querySelectorAll('#vuMeter span')],
+          iphoneDetectedBadge: document.getElementById('iphoneDetectedBadge'),
+          micStatusNote: document.getElementById('micStatusNote'),
+          iphoneGuideBtn: document.getElementById('iphoneGuideBtn'),
+          emptyIphoneBtn: document.getElementById('emptyIphoneBtn'),
+          iphoneGuideModal: document.getElementById('iphoneGuideModal'),
+          closeGuideBtn: document.getElementById('closeGuideBtn'),
+
+          fontSlider: document.getElementById('fontSlider'),
+          mFontSlider: document.getElementById('mFontSlider'),
+          fontValue: document.getElementById('fontValue'),
+          mFontValue: document.getElementById('mFontValue'),
+          mDrawerFontValue: document.getElementById('mDrawerFontValue'),
+          previewFontTag: document.getElementById('previewFontTag'),
+          fontDownBtn: document.getElementById('fontDownBtn'),
+          fontUpBtn: document.getElementById('fontUpBtn'),
+          mFontDownBtn: document.getElementById('mFontDownBtn'),
+          mFontUpBtn: document.getElementById('mFontUpBtn'),
+          mThemeCycleBtn: document.getElementById('mThemeCycleBtn'),
+          mSettingsBtn: document.getElementById('mSettingsBtn'),
+          mCollapseBtn: document.getElementById('mCollapseBtn'),
+          mobileSettingsModal: document.getElementById('mobileSettingsModal'),
+          closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+
+          presetBtns: [...document.querySelectorAll('.preset-btn, .m-preset')],
+          themeBtns: [...document.querySelectorAll('.seg-btn[data-theme-choice], .m-theme-btn')],
+
+          micBtn: document.getElementById('micBtn'),
+          mMicBtn: document.getElementById('mMicBtn'),
+          emptyMicBtn: document.getElementById('emptyMicBtn'),
+          undoBtn: document.getElementById('undoBtn'),
+          mUndoBtn: document.getElementById('mUndoBtn'),
+          demoBtn: document.getElementById('demoBtn'),
+          mDemoBtn: document.getElementById('mDemoBtn'),
+          emptyDemoBtn: document.getElementById('emptyDemoBtn'),
+          exportBtn: document.getElementById('exportBtn'),
+          mExportBtn: document.getElementById('mExportBtn'),
+          clearBtn: document.getElementById('clearBtn'),
+          mClearBtn: document.getElementById('mClearBtn'),
+          mGuideBtn: document.getElementById('mGuideBtn'),
+          fullscreenBtn: document.getElementById('fullscreenBtn'),
+          collapseBarBtn: document.getElementById('collapseBarBtn'),
+          expandBarBtn: document.getElementById('expandBarBtn'),
+          toast: document.getElementById('toast'),
+        };
+
+        function safeLoad(key, fallback) {
+          try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+          } catch {
+            return fallback;
+          }
+        }
+
+        function safeSave(key, val) {
+          try {
+            localStorage.setItem(key, JSON.stringify(val));
+          } catch {
+            // ignore in sandboxed preview
+          }
+        }
+
+        let speakers = safeLoad('lt_standalone_speakers', null);
+        if (!Array.isArray(speakers) || speakers.length === 0) {
+          speakers = DEFAULT_SPEAKERS.map((s) => ({ ...s }));
+        }
+        let activeSpeakerId = safeLoad('lt_standalone_active_speaker', speakers[0].id);
+        if (!speakers.some((s) => s.id === activeSpeakerId)) {
+          activeSpeakerId = speakers[0].id;
+        }
+
+        const isSmallViewport = window.innerWidth <= 768;
+        let fontSize = Number(safeLoad('lt_standalone_font', isSmallViewport ? 48 : 60)) || 60;
+        let currentTheme = safeLoad('lt_standalone_theme', 'dark') || 'dark';
+        let selectedMicId = safeLoad('lt_standalone_mic_id', 'default') || 'default';
+
+        let messages = [];
+        let active = false;
+        let recognition = null;
+        let lastInterimText = '';
+        let lastFinalNorm = '';
+        let lastFinalAt = 0;
+        let autoScrollEnabled = true;
+        let wakeLock = null;
+        let toastTimer = null;
+
+        let monitorStream = null;
+        let audioCtx = null;
+        let vuRaf = null;
+
+        function persistSpeakers() {
+          safeSave('lt_standalone_speakers', speakers);
+          safeSave('lt_standalone_active_speaker', activeSpeakerId);
+        }
+
+        function currentSpeaker() {
+          const found = speakers.find((s) => s.id === activeSpeakerId) || speakers[0];
+          return {
+            id: found.id,
+            name: (found.name || '').trim() || 'Người nói',
+            color: found.color || PALETTE[0],
+          };
+        }
+
+        function resizeInputToFit(input) {
+          const len = Math.max(6, (input.value || input.placeholder || '').length + 2);
+          input.style.width = Math.min(20, len) + 'ch';
+        }
+
+        function syncLiveInterimSpeaker() {
+          const card = els.interimSlot.firstElementChild;
+          if (!card) return;
+          const spk = currentSpeaker();
+          card.style.setProperty('--speaker-color', spk.color);
+          const nameEl = card.querySelector('.i-name');
+          if (nameEl) nameEl.textContent = spk.name;
+        }
+
+        async function acquireWakeLock() {
+          if (!('wakeLock' in navigator)) return;
+          try {
+            if (!wakeLock) {
+              wakeLock = await navigator.wakeLock.request('screen');
+              wakeLock.addEventListener('release', () => { wakeLock = null; });
+            }
+          } catch {}
+        }
+
+        async function releaseWakeLock() {
+          if (wakeLock) {
+            try { await wakeLock.release(); } catch {}
+            wakeLock = null;
+          }
+        }
+
+        // =====================================================================
+        // Microphone Input Picker + Continuity iPhone Detection + Live VU Meter
+        // =====================================================================
+
+        function stopVuMonitor() {
+          if (vuRaf) { cancelAnimationFrame(vuRaf); vuRaf = null; }
+          if (monitorStream) {
+            monitorStream.getTracks().forEach((t) => t.stop());
+            monitorStream = null;
+          }
+          if (audioCtx) {
+            try { audioCtx.close(); } catch {}
+            audioCtx = null;
+          }
+          els.vuBars.forEach((b) => {
+            b.style.height = '4px';
+            b.style.background = 'var(--border-strong)';
+          });
+        }
+
+        async function startVuMonitor(deviceId) {
+          stopVuMonitor();
+          if (window.innerWidth <= 768) return; // Save battery/audio contention on iOS Safari mobile
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+          try {
+            const audioConstraint =
+              deviceId && deviceId !== 'default'
+                ? { deviceId: { exact: deviceId } }
+                : true;
+            monitorStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraint });
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+            const src = audioCtx.createMediaStreamSource(monitorStream);
+            const analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 256;
+            src.connect(analyser);
+            const data = new Uint8Array(analyser.frequencyBinCount);
+
+            const tick = () => {
+              analyser.getByteTimeDomainData(data);
+              let sum = 0;
+              for (let i = 0; i < data.length; i++) {
+                const v = (data[i] - 128) / 128;
+                sum += v * v;
+              }
+              const rms = Math.sqrt(sum / data.length);
+              const level = Math.min(1, rms * 5.2);
+              els.vuBars.forEach((bar, idx) => {
+                const threshold = (idx + 1) / els.vuBars.length;
+                if (level >= threshold * 0.55) {
+                  const h = Math.round(5 + level * 11 * ((idx + 2) / els.vuBars.length));
+                  bar.style.height = Math.min(16, h) + 'px';
+                  bar.style.background = idx >= 4 ? 'var(--warning)' : 'var(--success)';
+                } else {
+                  bar.style.height = '4px';
+                  bar.style.background = 'var(--border-strong)';
+                }
+              });
+              vuRaf = requestAnimationFrame(tick);
+            };
+            tick();
+          } catch {}
+        }
+
+        async function refreshMicDevices(requestPermission = false) {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+          if (requestPermission && navigator.mediaDevices.getUserMedia) {
+            try {
+              const tmp = await navigator.mediaDevices.getUserMedia({ audio: true });
+              tmp.getTracks().forEach((t) => t.stop());
+            } catch {
+              showToast('Hãy mở bằng Chrome/Safari và chọn Cho phép Micro.');
+              return;
+            }
+          }
+          try {
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const inputs = devices.filter((d) => d.kind === 'audioinput');
+            els.micSelect.innerHTML = '';
+            if (inputs.length === 0) {
+              const opt = document.createElement('option');
+              opt.value = 'default';
+              opt.textContent = 'Mặc định hệ thống (nhấn 🔄 để quét)';
+              els.micSelect.appendChild(opt);
+              return;
+            }
+            let foundIphone = false;
+            inputs.forEach((dev, idx) => {
+              const label = dev.label || `Micro #${idx + 1}`;
+              const isIphone = /iphone/i.test(label);
+              if (isIphone) foundIphone = true;
+              const opt = document.createElement('option');
+              opt.value = dev.deviceId || 'default';
+              opt.textContent = (isIphone ? '📱 ' : '🎙️ ') + label;
+              els.micSelect.appendChild(opt);
+            });
+            els.iphoneDetectedBadge.classList.toggle('visible', foundIphone);
+            if ([...els.micSelect.options].some((o) => o.value === selectedMicId)) {
+              els.micSelect.value = selectedMicId;
+            } else {
+              const iphoneOpt = [...els.micSelect.options].find((o) => /iphone/i.test(o.textContent));
+              els.micSelect.value = iphoneOpt ? iphoneOpt.value : els.micSelect.options[0].value;
+              selectedMicId = els.micSelect.value;
+            }
+            if (requestPermission || active) startVuMonitor(els.micSelect.value);
+          } catch {}
+        }
+
+        if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+          navigator.mediaDevices.addEventListener('devicechange', () => refreshMicDevices(false));
+        }
+
+        // =====================================================================
+        // Multi-Speaker Editable Tabs
+        // =====================================================================
+
+        function renderSpeakerTabs(focusActiveInput = false) {
+          els.speakerTabsList.innerHTML = '';
+
+          speakers.forEach((spk, idx) => {
+            const isActive = spk.id === activeSpeakerId;
+            const tab = document.createElement('div');
+            tab.className = 'speaker-tab' + (isActive ? ' active' : '');
+            tab.style.setProperty('--tab-color', spk.color);
+            tab.setAttribute('role', 'tab');
+            tab.setAttribute('aria-selected', String(isActive));
+
+            const colorBtn = document.createElement('button');
+            colorBtn.type = 'button';
+            colorBtn.className = 'tab-color-btn';
+            colorBtn.title = 'Bấm để đổi màu đại diện';
+            colorBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const curIdx = PALETTE.indexOf(spk.color);
+              spk.color = PALETTE[(curIdx + 1) % PALETTE.length];
+              activeSpeakerId = spk.id;
+              persistSpeakers();
+              renderSpeakerTabs(false);
+              syncLiveInterimSpeaker();
+            });
+            tab.appendChild(colorBtn);
+
+            if (isActive) {
+              const input = document.createElement('input');
+              input.type = 'text';
+              input.className = 'tab-name-input';
+              input.value = spk.name;
+              input.placeholder = 'Nhập tên...';
+              input.maxLength = 32;
+              input.setAttribute('aria-label', 'Sửa tên người nói đang chọn');
+              resizeInputToFit(input);
+
+              input.addEventListener('click', (e) => e.stopPropagation());
+              input.addEventListener('input', () => {
+                spk.name = input.value;
+                resizeInputToFit(input);
+                persistSpeakers();
+                syncLiveInterimSpeaker();
+              });
+              input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') input.blur();
+              });
+
+              tab.appendChild(input);
+
+              if (focusActiveInput) {
+                requestAnimationFrame(() => {
+                  input.focus();
+                  input.select();
+                });
+              }
+            } else {
+              const label = document.createElement('span');
+              label.className = 'tab-name-label';
+              label.textContent = (spk.name || '').trim() || `Người nói ${idx + 1}`;
+              tab.appendChild(label);
+            }
+
+            if (speakers.length > 1) {
+              const removeBtn = document.createElement('button');
+              removeBtn.type = 'button';
+              removeBtn.className = 'tab-remove-btn';
+              removeBtn.title = 'Xóa thẻ người nói này';
+              removeBtn.textContent = '×';
+              removeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                speakers = speakers.filter((s) => s.id !== spk.id);
+                if (activeSpeakerId === spk.id) {
+                  activeSpeakerId = speakers[Math.max(0, idx - 1)].id;
+                }
+                persistSpeakers();
+                renderSpeakerTabs(false);
+                syncLiveInterimSpeaker();
+              });
+              tab.appendChild(removeBtn);
+            }
+
+            tab.addEventListener('click', () => {
+              if (activeSpeakerId !== spk.id) {
+                activeSpeakerId = spk.id;
+                persistSpeakers();
+                renderSpeakerTabs(false);
+                syncLiveInterimSpeaker();
+              }
+            });
+
+            els.speakerTabsList.appendChild(tab);
+          });
+        }
+
+        function addSpeakerTab() {
+          const nextNum = speakers.length + 1;
+          const usedColors = new Set(speakers.map((s) => s.color));
+          const nextColor =
+            PALETTE.find((c) => !usedColors.has(c)) || PALETTE[speakers.length % PALETTE.length];
+          const newSpeaker = {
+            id: 'spk-' + Date.now().toString(36) + '-' + nextNum,
+            name: 'Người nói ' + nextNum,
+            color: nextColor,
+          };
+          speakers.push(newSpeaker);
+          activeSpeakerId = newSpeaker.id;
+          persistSpeakers();
+          renderSpeakerTabs(true);
+        }
+
+        // =====================================================================
+        // Font Size, Themes, Feed & Undo
+        // =====================================================================
+
+        function showToast(msg) {
+          els.toast.textContent = msg;
+          els.toast.classList.add('visible');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => els.toast.classList.remove('visible'), 3600);
+        }
+
+        function applyFontSize(next) {
+          fontSize = Math.min(128, Math.max(45, Math.round(next)));
+          document.documentElement.style.setProperty('--font-size', fontSize + 'px');
+          els.fontSlider.value = String(fontSize);
+          els.mFontSlider.value = String(fontSize);
+          els.fontValue.textContent = fontSize + 'px';
+          els.mFontValue.textContent = fontSize + 'px';
+          els.mDrawerFontValue.textContent = fontSize + 'px';
+          els.previewFontTag.textContent = fontSize + 'px';
+          els.presetBtns.forEach((b) => {
+            const isMatch = Number(b.dataset.size) === fontSize;
+            b.classList.toggle('active', isMatch);
+            if (b.classList.contains('m-preset')) {
+              b.classList.toggle('btn-primary', isMatch);
+            }
+          });
+          safeSave('lt_standalone_font', fontSize);
+        }
+
+        function applyTheme(t) {
+          currentTheme = THEMES.includes(t) ? t : 'dark';
+          document.documentElement.setAttribute('data-theme', currentTheme);
+          els.mThemeCycleBtn.textContent = THEME_LABELS[currentTheme];
+          els.themeBtns.forEach((b) => {
+            const isMatch = b.dataset.themeChoice === currentTheme;
+            b.classList.toggle('active', isMatch);
+            if (b.classList.contains('m-theme-btn')) {
+              b.classList.toggle('btn-primary', isMatch);
+            }
+          });
+          safeSave('lt_standalone_theme', currentTheme);
+        }
+
+        function updateEmptyAndUndo() {
+          const has = messages.length > 0 || els.interimSlot.children.length > 0;
+          els.emptyState.style.display = has ? 'none' : 'flex';
+          const canUndo = messages.length > 0;
+          els.undoBtn.disabled = !canUndo;
+          els.mUndoBtn.disabled = !canUndo;
+        }
+
+        function scrollToBottom(force = false) {
+          if (!force && !autoScrollEnabled) {
+            els.jumpLatestBtn.classList.add('visible');
+            return;
+          }
+          requestAnimationFrame(() => {
+            els.stage.scrollTop = els.stage.scrollHeight;
+            els.jumpLatestBtn.classList.remove('visible');
+          });
+        }
+
+        els.stage.addEventListener('scroll', () => {
+          const dist = els.stage.scrollHeight - els.stage.scrollTop - els.stage.clientHeight;
+          autoScrollEnabled = dist < 110;
+          if (autoScrollEnabled) els.jumpLatestBtn.classList.remove('visible');
+        });
+
+        els.jumpLatestBtn.addEventListener('click', () => {
+          autoScrollEnabled = true;
+          scrollToBottom(true);
+        });
+
+        function formatTime(d) {
+          return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        }
+
+        function addMessage(name, color, text, skipDedupe = false) {
+          const cleaned = text.replace(/\s+/g, ' ').trim();
+          if (!cleaned) return;
+
+          if (!skipDedupe) {
+            const norm = cleaned.toLowerCase();
+            const nowMs = Date.now();
+            if (norm === lastFinalNorm && nowMs - lastFinalAt < 2200) return;
+            lastFinalNorm = norm;
+            lastFinalAt = nowMs;
+          }
+
+          const now = new Date();
+          messages.push({ name, color, text: cleaned, time: formatTime(now) });
+          const card = document.createElement('article');
+          card.className = 'msg-card';
+          card.style.setProperty('--speaker-color', color);
+          card.innerHTML =
+            '<div class="msg-meta">' +
+              '<div class="speaker-tag"><span class="speaker-dot"></span><span></span></div>' +
+              '<time class="msg-time"></time>' +
+            '</div>' +
+            '<p class="msg-text"></p>';
+          card.querySelector('.speaker-tag span:last-child').textContent = name;
+          card.querySelector('.msg-time').textContent = formatTime(now);
+          card.querySelector('.msg-text').textContent = cleaned;
+          els.messagesList.appendChild(card);
+          els.interimSlot.innerHTML = '';
+          lastInterimText = '';
+          updateEmptyAndUndo();
+          scrollToBottom();
+        }
+
+        function undoLastMessage() {
+          if (messages.length === 0) return;
+          messages.pop();
+          if (els.messagesList.lastElementChild) {
+            els.messagesList.lastElementChild.remove();
+          }
+          updateEmptyAndUndo();
+          showToast('Đã xóa câu vừa nói.');
+        }
+
+        function setInterim(name, color, text) {
+          const cleaned = (text || '').replace(/\s+/g, ' ').trim();
+          lastInterimText = cleaned;
+          if (!cleaned) {
+            els.interimSlot.innerHTML = '';
+            updateEmptyAndUndo();
+            return;
+          }
+          let card = els.interimSlot.firstElementChild;
+          if (!card) {
+            card = document.createElement('article');
+            card.className = 'msg-card is-interim';
+            card.innerHTML =
+              '<div class="msg-meta">' +
+                '<div class="speaker-tag"><span class="speaker-dot"></span><span class="i-name"></span></div>' +
+                '<span class="live-badge">● Đang nói...</span>' +
+              '</div>' +
+              '<p class="msg-text"><span class="i-text"></span><span class="typing-cursor"></span></p>';
+            els.interimSlot.appendChild(card);
+          }
+          card.style.setProperty('--speaker-color', color);
+          card.querySelector('.i-name').textContent = name;
+          card.querySelector('.i-text').textContent = cleaned;
+          updateEmptyAndUndo();
+          scrollToBottom();
+        }
+
+        function setMicUi(on) {
+          els.micBtn.classList.toggle('btn-danger-active', on);
+          els.micBtn.classList.toggle('btn-primary', !on);
+          els.micBtn.textContent = on ? '⏹ Đang nghe... (Dừng)' : '🎤 Bắt đầu nói (vi-VN)';
+
+          els.mMicBtn.classList.toggle('btn-danger-active', on);
+          els.mMicBtn.classList.toggle('btn-primary', !on);
+          els.mMicBtn.textContent = on ? '⏹ ĐANG NGHE — CHẠM ĐỂ DỪNG' : '🎤 CHẠM ĐỂ NÓI (Tiếng Việt)';
+        }
+
+        const isIOS =
+          /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+        function startSpeech() {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) {
+            showToast(
+              isIOS
+                ? 'Hãy mở đường dẫn này bằng Apple Safari (Chrome trên iPhone không hỗ trợ nhận giọng nói trực tiếp).'
+                : 'Trình duyệt này chưa hỗ trợ giọng nói. Hãy mở bằng Safari (iPhone) hoặc Chrome (Android/PC).'
+            );
+            return;
+          }
+          active = true;
+          setMicUi(true);
+
+          const launch = () => {
+            if (!active) return;
+            const rec = new SR();
+            rec.lang = 'vi-VN';
+            rec.interimResults = true;
+            // iOS Safari handles continuous=false far more reliably without stalling
+            rec.continuous = !isIOS;
+            rec.maxAlternatives = 1;
+
+            rec.onresult = (e) => {
+              let fin = '', inter = '';
+              for (let i = e.resultIndex; i < e.results.length; i++) {
+                const t = e.results[i][0].transcript;
+                if (e.results[i].isFinal) fin += (fin ? ' ' : '') + t;
+                else inter += (inter ? ' ' : '') + t;
+              }
+              const spk = currentSpeaker();
+              if (fin.trim()) addMessage(spk.name, spk.color, fin.trim());
+              if (inter.trim()) setInterim(spk.name, spk.color, inter.trim());
+            };
+            rec.onerror = (e) => {
+              const code = e && e.error ? e.error : 'unknown';
+              if (code === 'no-speech' || code === 'aborted') return;
+              if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture') {
+                active = false;
+                setMicUi(false);
+                stopVuMonitor();
+                releaseWakeLock();
+                showToast(
+                  code === 'service-not-allowed'
+                    ? 'Trên iPhone: vào Cài đặt → Cài đặt chung → Bàn phím → bật "Đọc chính tả" (Enable Dictation).'
+                    : code === 'audio-capture'
+                      ? 'Không tìm thấy Micro hoặc Micro đang bị ứng dụng khác dùng.'
+                      : 'Vui lòng chọn "Cho phép" (Allow) quyền Micro trên Safari/Chrome.'
+                );
+              } else if (code === 'network') {
+                showToast('Cần kết nối Internet (Wi-Fi/4G/5G) để nhận diện giọng nói tiếng Việt.');
+              } else {
+                showToast('Lỗi nhận giọng nói (' + code + '). Hãy thử chạm lại nút Micro.');
+              }
+            };
+            rec.onend = () => {
+              if (lastInterimText) {
+                const spk = currentSpeaker();
+                addMessage(spk.name, spk.color, lastInterimText);
+              }
+              if (active) {
+                setTimeout(launch, isIOS ? 250 : 200);
+              } else {
+                setMicUi(false);
+                stopVuMonitor();
+                releaseWakeLock();
+              }
+            };
+            recognition = rec;
+            try {
+              rec.start();
+            } catch (err) {
+              active = false;
+              setMicUi(false);
+              stopVuMonitor();
+              releaseWakeLock();
+              showToast('Không thể bật Micro (' + (err && err.message ? err.message : 'lỗi trình duyệt') + '). Hãy chạm lại nút Micro.');
+            }
+          };
+
+          // Start synchronously inside user tap first (required by iOS Safari!)
+          launch();
+          acquireWakeLock();
+          if (!isIOS) {
+            refreshMicDevices(false);
+            startVuMonitor(els.micSelect.value);
+          }
+        }
+
+        function toggleMic() {
+          if (active) {
+            active = false;
+            setMicUi(false);
+            stopVuMonitor();
+            releaseWakeLock();
+            if (recognition) { try { recognition.stop(); } catch {} }
+            if (lastInterimText) {
+              const spk = currentSpeaker();
+              addMessage(spk.name, spk.color, lastInterimText);
+            } else {
+              setInterim('', '', '');
+            }
+          } else {
+            startSpeech();
+          }
+        }
+
+        function runDemo() {
+          closeSettings();
+          const s1 = speakers[0] || { name: 'Cô Lan', color: '#38BDF8' };
+          const s2 = speakers[1] || { name: 'Bác Minh', color: '#4ADE80' };
+          addMessage(s1.name || 'Cô Lan', s1.color, 'Chào cả nhà, hôm nay trời nắng đẹp quá! Mọi người khỏe không?', true);
+          addMessage(s2.name || 'Bác Minh', s2.color, 'Khỏe lắm, chiều nay cả nhà cùng ăn phở bò nhé!', true);
+          setInterim(s1.name || 'Cô Lan', s1.color, 'Tuyệt vời quá, để tôi đi chuẩn bị rau thơm với...');
+        }
+
+        function exportTranscript() {
+          closeSettings();
+          const lines = messages.map((m) => `[${m.time}] ${m.name}: ${m.text}`);
+          const blob = new Blob(['\uFEFF' + (lines.join('\n') || '(Chưa có nội dung)') + '\n'], { type: 'text/plain;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'tro-chuyen-chu-to.txt';
+          a.click();
+        }
+
+        function clearAll() {
+          closeSettings();
+          messages = [];
+          lastInterimText = '';
+          els.messagesList.innerHTML = '';
+          els.interimSlot.innerHTML = '';
+          updateEmptyAndUndo();
+        }
+
+        function openSettings() { els.mobileSettingsModal.classList.add('open'); }
+        function closeSettings() { els.mobileSettingsModal.classList.remove('open'); }
+        function openGuide() { closeSettings(); els.iphoneGuideModal.classList.add('open'); }
+        function closeGuide() { els.iphoneGuideModal.classList.remove('open'); }
+
+        // Event wiring
+        els.micSelect.addEventListener('change', () => {
+          selectedMicId = els.micSelect.value;
+          safeSave('lt_standalone_mic_id', selectedMicId);
+          startVuMonitor(selectedMicId);
+        });
+        els.refreshMicsBtn.addEventListener('click', () => refreshMicDevices(true));
+
+        els.iphoneGuideBtn.addEventListener('click', openGuide);
+        els.emptyIphoneBtn.addEventListener('click', openGuide);
+        els.mGuideBtn.addEventListener('click', openGuide);
+        els.closeGuideBtn.addEventListener('click', closeGuide);
+        els.iphoneGuideModal.addEventListener('click', (e) => {
+          if (e.target === els.iphoneGuideModal) closeGuide();
+        });
+
+        els.mSettingsBtn.addEventListener('click', openSettings);
+        els.closeSettingsBtn.addEventListener('click', closeSettings);
+        els.mobileSettingsModal.addEventListener('click', (e) => {
+          if (e.target === els.mobileSettingsModal) closeSettings();
+        });
+
+        els.addSpeakerBtn.addEventListener('click', addSpeakerTab);
+        els.fontSlider.addEventListener('input', (e) => applyFontSize(Number(e.target.value)));
+        els.mFontSlider.addEventListener('input', (e) => applyFontSize(Number(e.target.value)));
+        els.fontDownBtn.addEventListener('click', () => applyFontSize(fontSize - 5));
+        els.fontUpBtn.addEventListener('click', () => applyFontSize(fontSize + 5));
+        els.mFontDownBtn.addEventListener('click', () => applyFontSize(fontSize - 5));
+        els.mFontUpBtn.addEventListener('click', () => applyFontSize(fontSize + 5));
+
+        els.mThemeCycleBtn.addEventListener('click', () => {
+          const next = THEMES[(THEMES.indexOf(currentTheme) + 1) % THEMES.length];
+          applyTheme(next);
+        });
+
+        els.presetBtns.forEach((b) => b.addEventListener('click', () => applyFontSize(Number(b.dataset.size))));
+        els.themeBtns.forEach((b) => b.addEventListener('click', () => applyTheme(b.dataset.themeChoice)));
+
+        els.micBtn.addEventListener('click', toggleMic);
+        els.mMicBtn.addEventListener('click', toggleMic);
+        els.emptyMicBtn.addEventListener('click', toggleMic);
+        els.undoBtn.addEventListener('click', undoLastMessage);
+        els.mUndoBtn.addEventListener('click', undoLastMessage);
+
+        els.demoBtn.addEventListener('click', runDemo);
+        els.mDemoBtn.addEventListener('click', runDemo);
+        els.emptyDemoBtn.addEventListener('click', runDemo);
+        els.exportBtn.addEventListener('click', exportTranscript);
+        els.mExportBtn.addEventListener('click', exportTranscript);
+        els.clearBtn.addEventListener('click', clearAll);
+        els.mClearBtn.addEventListener('click', clearAll);
+
+        els.fullscreenBtn.addEventListener('click', () => {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+          else document.exitFullscreen?.().catch(() => {});
+        });
+        els.collapseBarBtn.addEventListener('click', () => document.body.classList.add('toolbar-collapsed'));
+        els.mCollapseBtn.addEventListener('click', () => document.body.classList.add('toolbar-collapsed'));
+        els.expandBarBtn.addEventListener('click', () => document.body.classList.remove('toolbar-collapsed'));
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') { closeGuide(); closeSettings(); }
+          if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+          if (e.key === '+' || e.key === '=') applyFontSize(fontSize + 5);
+          else if (e.key === '-' || e.key === '_') applyFontSize(fontSize - 5);
+          else if (e.key >= '1' && e.key <= '9') {
+            const target = speakers[Number(e.key) - 1];
+            if (target) {
+              activeSpeakerId = target.id;
+              persistSpeakers();
+              renderSpeakerTabs(false);
+              syncLiveInterimSpeaker();
+            }
+          }
+        });
+
+        renderSpeakerTabs(false);
+        applyFontSize(fontSize);
+        applyTheme(currentTheme);
+        updateEmptyAndUndo();
+        refreshMicDevices(false);
+      })();
+    </script>
+  </body>
+</html>
