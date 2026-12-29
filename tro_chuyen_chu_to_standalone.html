@@ -390,6 +390,32 @@
       }
       .jump-latest-btn.visible { display: inline-flex; }
 
+      /* Optional Fallback Dictation Bar (for iPhone Chrome where Apple blocks Web Speech API) */
+      .fallback-dictation-bar {
+        display: none;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: var(--surface);
+        border-top: 2px solid var(--accent);
+        z-index: 25;
+      }
+      .fallback-dictation-bar.open { display: flex; }
+      .fallback-input {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 2px solid var(--border-strong);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 18px;
+        font-weight: 700;
+        outline: none;
+      }
+      .fallback-input:focus { border-color: var(--accent); }
+
       /* Mobile Thumb-Friendly Bottom Mic Dock (shown <= 768px) */
       .mobile-mic-dock {
         display: none;
@@ -648,6 +674,19 @@
       ⬇ Câu mới nhất
     </button>
 
+    <!-- Fallback iPhone Keyboard Dictation Bar (works in Chrome on iOS too!) -->
+    <form class="fallback-dictation-bar" id="fallbackDictationBar">
+      <input
+        type="text"
+        id="fallbackInput"
+        class="fallback-input"
+        placeholder="Bấm 🎙️ trên bàn phím iPhone để nói..."
+        autocomplete="off"
+      />
+      <button type="submit" class="btn btn-primary" style="padding: 12px 16px; font-size: 16px">Hiện lớn</button>
+      <button type="button" class="btn btn-compact" id="closeFallbackBtn" title="Đóng">✕</button>
+    </form>
+
     <!-- Mobile Thumb-Friendly Bottom Mic Dock (<= 768px) -->
     <div class="mobile-mic-dock" aria-label="Nút Micro lớn dưới màn hình">
       <button type="button" class="mobile-mic-main btn-primary" id="mMicBtn">
@@ -790,6 +829,9 @@
           micBtn: document.getElementById('micBtn'),
           mMicBtn: document.getElementById('mMicBtn'),
           emptyMicBtn: document.getElementById('emptyMicBtn'),
+          fallbackDictationBar: document.getElementById('fallbackDictationBar'),
+          fallbackInput: document.getElementById('fallbackInput'),
+          closeFallbackBtn: document.getElementById('closeFallbackBtn'),
           undoBtn: document.getElementById('undoBtn'),
           mUndoBtn: document.getElementById('mUndoBtn'),
           demoBtn: document.getElementById('demoBtn'),
@@ -1281,25 +1323,48 @@
           els.mMicBtn.textContent = on ? '⏹ ĐANG NGHE — CHẠM ĐỂ DỪNG' : '🎤 CHẠM ĐỂ NÓI (Tiếng Việt)';
         }
 
+        const isIOS =
+          /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isIOSNonSafari =
+          isIOS && /CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
+        let autoRestartCount = 0;
+
+        function openFallbackDictation(reasonMsg) {
+          els.fallbackDictationBar.classList.add('open');
+          if (reasonMsg) showToast(reasonMsg);
+          requestAnimationFrame(() => els.fallbackInput.focus());
+        }
+
         function startSpeech() {
           const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!SR) {
-            showToast('Trình duyệt này chưa hỗ trợ giọng nói. Hãy mở bằng Safari (iPhone) hoặc Chrome (Android/PC) qua https://.');
+            openFallbackDictation(
+              isIOSNonSafari
+                ? 'Chrome trên iPhone bị Apple chặn Micro web. Hãy mở bằng Safari (tốt nhất) — hoặc bấm 🎙️ trên bàn phím bên dưới!'
+                : 'Trình duyệt này chưa hỗ trợ Micro web trực tiếp — hãy dùng 🎙️ trên bàn phím bên dưới hoặc mở bằng Safari/Chrome.'
+            );
             return;
           }
           active = true;
+          autoRestartCount = 0;
           setMicUi(true);
-          acquireWakeLock();
-          refreshMicDevices(false);
-          startVuMonitor(els.micSelect.value);
 
-          const launch = () => {
+          const launch = (isAutoRestart = false) => {
             if (!active) return;
             const rec = new SR();
             rec.lang = 'vi-VN';
             rec.interimResults = true;
+            // Keep continuous=true on iPhone Safari too so it keeps listening across multiple sentences!
             rec.continuous = true;
+            rec.maxAlternatives = 1;
+
+            rec.onstart = () => {
+              autoRestartCount = 0;
+            };
+
             rec.onresult = (e) => {
+              autoRestartCount = 0;
               let fin = '', inter = '';
               for (let i = e.resultIndex; i < e.results.length; i++) {
                 const t = e.results[i][0].transcript;
@@ -1311,35 +1376,73 @@
               if (inter.trim()) setInterim(spk.name, spk.color, inter.trim());
             };
             rec.onerror = (e) => {
-              if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+              const code = e && e.error ? e.error : 'unknown';
+              if (code === 'no-speech' || code === 'aborted') return;
+              if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture') {
                 active = false;
                 setMicUi(false);
                 stopVuMonitor();
                 releaseWakeLock();
                 showToast(
-                  e.error === 'service-not-allowed'
+                  code === 'service-not-allowed'
                     ? 'Trên iPhone: vào Cài đặt → Cài đặt chung → Bàn phím → bật "Đọc chính tả" (Enable Dictation).'
-                    : 'Vui lòng mở bằng Safari/Chrome và chọn Cho phép Micro.'
+                    : code === 'audio-capture'
+                      ? 'Không tìm thấy Micro hoặc Micro đang bị ứng dụng khác dùng.'
+                      : 'Vui lòng chọn "Cho phép" (Allow) quyền Micro trên Safari/Chrome.'
                 );
+              } else if (code === 'network') {
+                showToast('Cần kết nối Internet (Wi-Fi/4G/5G) để nhận diện giọng nói tiếng Việt.');
+              } else {
+                showToast('Lỗi nhận giọng nói (' + code + '). Chạm nút Micro để nói tiếp.');
               }
             };
             rec.onend = () => {
-              // Flush trailing words on iOS Safari if recognition ended mid-sentence
               if (lastInterimText) {
                 const spk = currentSpeaker();
                 addMessage(spk.name, spk.color, lastInterimText);
               }
-              if (active) setTimeout(launch, 200);
-              else {
+              if (active && autoRestartCount < 3) {
+                autoRestartCount += 1;
+                if (isIOS) {
+                  // Try immediate restart on iOS Safari while session is warm
+                  launch(true);
+                } else {
+                  setTimeout(() => launch(true), 200);
+                }
+              } else {
+                const stoppedAfterAuto = active;
+                active = false;
                 setMicUi(false);
                 stopVuMonitor();
                 releaseWakeLock();
+                if (stoppedAfterAuto) {
+                  showToast('Micro tạm nghỉ sau khoảng lặng — chạm nút Micro để nói tiếp.');
+                }
               }
             };
             recognition = rec;
-            try { rec.start(); } catch {}
+            try {
+              rec.start();
+            } catch (err) {
+              active = false;
+              setMicUi(false);
+              stopVuMonitor();
+              releaseWakeLock();
+              if (isAutoRestart) {
+                showToast('Chạm lại nút Micro để nói câu tiếp theo.');
+              } else {
+                showToast('Không thể bật Micro (' + (err && err.message ? err.message : 'lỗi trình duyệt') + '). Hãy thử lại.');
+              }
+            }
           };
-          launch();
+
+          // Start synchronously inside user tap first (required by iOS Safari!)
+          launch(false);
+          acquireWakeLock();
+          if (!isIOS) {
+            refreshMicDevices(false);
+            startVuMonitor(els.micSelect.value);
+          }
         }
 
         function toggleMic() {
@@ -1434,6 +1537,25 @@
         els.micBtn.addEventListener('click', toggleMic);
         els.mMicBtn.addEventListener('click', toggleMic);
         els.emptyMicBtn.addEventListener('click', toggleMic);
+
+        // Fallback iPhone Keyboard Dictation handlers (live preview + submit)
+        els.fallbackInput.addEventListener('input', () => {
+          const spk = currentSpeaker();
+          setInterim(spk.name, spk.color, els.fallbackInput.value);
+        });
+        els.fallbackDictationBar.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = els.fallbackInput.value.trim();
+          if (!val) return;
+          const spk = currentSpeaker();
+          addMessage(spk.name, spk.color, val, true);
+          els.fallbackInput.value = '';
+          els.fallbackInput.focus();
+        });
+        els.closeFallbackBtn.addEventListener('click', () => {
+          els.fallbackDictationBar.classList.remove('open');
+          setInterim('', '', '');
+        });
         els.undoBtn.addEventListener('click', undoLastMessage);
         els.mUndoBtn.addEventListener('click', undoLastMessage);
 
