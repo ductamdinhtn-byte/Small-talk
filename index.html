@@ -121,8 +121,201 @@
 
       body.toolbar-collapsed .topbar,
       body.toolbar-collapsed .mobile-topbar,
+      body.toolbar-collapsed .app-tabs-bar,
       body.toolbar-collapsed .speaker-tabs-bar,
       body.toolbar-collapsed .mic-bar { display: none !important; }
+
+      /* 3-Tab Navigation Bar: Chat | Languages | Recorded Conversations */
+      .app-tabs-bar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 18px;
+        background: var(--surface-bar);
+        border-bottom: 1.5px solid var(--border);
+        z-index: 19;
+      }
+      .app-tab-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border-radius: 12px;
+        border: 1.5px solid var(--border);
+        background: var(--surface);
+        color: var(--text-muted);
+        font-size: 14.5px;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background var(--transition), color var(--transition), border-color var(--transition);
+      }
+      .app-tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
+      .app-tab-btn.active {
+        background: var(--accent);
+        color: var(--accent-text);
+        border-color: var(--accent);
+      }
+      .rec-live-pill {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        font-size: 13.5px;
+        font-weight: 800;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .rec-live-pill.recording {
+        background: rgba(239, 68, 68, 0.18);
+        border-color: var(--danger);
+        color: #fca5a5;
+      }
+      .rec-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--text-muted);
+      }
+      .rec-live-pill.recording .rec-dot {
+        background: var(--danger);
+        animation: blink 1s ease-in-out infinite;
+      }
+
+      /* Dedicated Tab Panels (Languages + Recordings) */
+      .tab-panel {
+        display: none;
+        flex: 1 1 auto;
+        overflow-y: auto;
+        padding: 20px clamp(14px, 3vw, 48px) 100px;
+      }
+      .tab-panel.active { display: block; }
+      .panel-inner {
+        max-width: 1020px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .panel-heading {
+        margin: 0;
+        font-size: clamp(24px, 3vw, 34px);
+        line-height: 1.25;
+      }
+      .panel-sub {
+        margin: 4px 0 0;
+        font-size: 16px;
+        color: var(--text-muted);
+        line-height: 1.45;
+      }
+      .lang-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 12px;
+      }
+      .lang-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 18px;
+        border-radius: 18px;
+        border: 2px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        text-align: left;
+        cursor: pointer;
+        transition: border-color var(--transition), background var(--transition), transform 90ms ease;
+      }
+      .lang-card:hover { border-color: var(--border-strong); background: var(--surface-elevated); }
+      .lang-card:active { transform: scale(0.98); }
+      .lang-card.selected {
+        border-color: var(--accent);
+        background: var(--surface-elevated);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+      }
+      .lang-flag { font-size: 30px; line-height: 1; flex-shrink: 0; }
+      .lang-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .lang-native { font-size: 19px; font-weight: 800; }
+      .lang-code { font-size: 13px; font-weight: 700; color: var(--text-muted); }
+
+      /* Recording Cards & Saved Sessions */
+      .rec-summary-card {
+        padding: 18px 20px;
+        border-radius: 20px;
+        background: var(--surface);
+        border: 2px solid var(--border-strong);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .rec-stats-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .session-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .session-card {
+        padding: 16px 18px;
+        border-radius: 16px;
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .session-card-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .session-title { font-size: 18px; font-weight: 800; }
+      .session-meta { font-size: 14px; font-weight: 600; color: var(--text-muted); }
+      .session-preview {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.45;
+        color: var(--text-muted);
+      }
+      .session-transcript-box {
+        display: none;
+        padding: 14px;
+        border-radius: 12px;
+        background: var(--bg);
+        border: 1.5px solid var(--border);
+        max-height: 320px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        font-size: 16px;
+        line-height: 1.5;
+        color: var(--text);
+      }
+      .session-transcript-box.open { display: block; }
+      .lang-tag-pill {
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--text-muted);
+      }
 
       .topbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
@@ -358,6 +551,69 @@
         font-size: clamp(14px, calc(var(--font-size) * 0.24), 20px);
         font-weight: 600; color: var(--text-muted);
       }
+      .msg-meta-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .speak-card-btn {
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1.5px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background var(--transition), border-color var(--transition);
+      }
+      .speak-card-btn:hover,
+      .speak-card-btn.speaking {
+        background: var(--accent);
+        color: var(--accent-text);
+        border-color: var(--accent);
+      }
+      .lucyd-active-btn {
+        background: rgba(34, 197, 94, 0.18) !important;
+        border-color: var(--success) !important;
+        color: var(--success) !important;
+      }
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: var(--bg);
+        border: 1.5px solid var(--border);
+      }
+      .toggle-row label {
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        flex: 1;
+      }
+      .toggle-row input[type='checkbox'] {
+        width: 22px;
+        height: 22px;
+        accent-color: var(--accent);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .lucyd-status-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: var(--surface-elevated);
+        border: 1.5px solid var(--border-strong);
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .lucyd-status-card .btn { flex-shrink: 0; }
       .msg-text, .empty-state .sample-preview-text {
         margin: 0;
         font-size: var(--font-size);
@@ -515,6 +771,30 @@
           padding: 7px 10px;
           gap: 6px;
         }
+        .app-tabs-bar {
+          padding: 6px 10px;
+          gap: 5px;
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+        .app-tabs-bar::-webkit-scrollbar { display: none; }
+        .app-tab-btn {
+          padding: 6px 10px;
+          font-size: 13.5px;
+        }
+        .rec-live-pill {
+          padding: 4px 8px;
+          font-size: 12.5px;
+        }
+        .lang-grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+        }
+        .lang-card {
+          padding: 12px 12px;
+          gap: 10px;
+        }
+        .lang-native { font-size: 16px; }
         .speaker-tabs-label { display: none; }
         .speaker-tabs-list {
           flex-wrap: nowrap;
@@ -586,6 +866,7 @@
 
       <div class="topbar-group">
         <button type="button" class="btn btn-primary" id="micBtn">🎤 Bắt đầu nói (vi-VN)</button>
+        <button type="button" class="btn" id="lucydBtn" title="Cài đặt kính thông minh Lucyd (Micro, Loa mở tai & Chạm gọng)">👓 Kính Lucyd</button>
         <button type="button" class="btn" id="undoBtn" disabled title="Xóa câu vừa nói">↩ Xóa câu cuối</button>
         <button type="button" class="btn" id="demoBtn">Xem thử</button>
         <button type="button" class="btn" id="exportBtn">Lưu chữ</button>
@@ -603,6 +884,7 @@
         <button type="button" class="btn btn-compact" id="mFontUpBtn" aria-label="Tăng cỡ chữ">A+</button>
       </div>
       <div class="mobile-group">
+        <button type="button" class="btn btn-compact" id="mLucydBtn" title="Kính thông minh Lucyd">👓</button>
         <button type="button" class="btn btn-compact" id="mThemeCycleBtn" title="Đổi giao diện Tối / Sáng / Vàng-Đen">
           🌙 Tối
         </button>
@@ -625,15 +907,33 @@
           <span></span><span></span><span></span><span></span><span></span><span></span>
         </div>
         <span class="iphone-badge" id="iphoneDetectedBadge">📱 Đã nhận Micro iPhone!</span>
+        <span class="iphone-badge" id="lucydDetectedBadge">👓 Đã kết nối kính Lucyd!</span>
       </div>
       <div class="mic-bar-right">
-        <span class="mic-note" id="micStatusNote">Hỗ trợ Micro iPhone (Continuity), AirPods &amp; Micro Bluetooth</span>
+        <span class="mic-note" id="micStatusNote">Hỗ trợ kính Lucyd, Micro iPhone (Continuity) &amp; Bluetooth</span>
         <button type="button" class="btn" id="iphoneGuideBtn">📱 Cách dùng Micro iPhone</button>
       </div>
     </div>
 
+    <!-- 3-Tab Navigation Strip: Conversation | Languages | Recordings -->
+    <nav class="app-tabs-bar" role="tablist" aria-label="Chuyển mục chính">
+      <button type="button" class="app-tab-btn active" id="tabChatBtn" role="tab" aria-selected="true" data-view="chat">
+        💬 Hội thoại
+      </button>
+      <button type="button" class="app-tab-btn" id="tabLangBtn" role="tab" aria-selected="false" data-view="lang">
+        🌐 Ngôn ngữ: <span id="tabLangShort">🇻🇳 VI</span>
+      </button>
+      <button type="button" class="app-tab-btn" id="tabRecordsBtn" role="tab" aria-selected="false" data-view="records">
+        📼 Đã ghi (<span id="tabRecordsCount">0</span>)
+      </button>
+      <div class="rec-live-pill" id="recLivePill" title="Trạng thái tự động ghi hội thoại">
+        <span class="rec-dot"></span>
+        <span id="recLiveLabel">Tự ghi: Sẵn sàng</span>
+      </div>
+    </nav>
+
     <!-- Multi-Speaker Editable Tabs Bar (Horizontal swipe on mobile!) -->
-    <nav class="speaker-tabs-bar" aria-label="Danh sách thẻ người nói">
+    <nav class="speaker-tabs-bar" id="speakerTabsBar" aria-label="Danh sách thẻ người nói">
       <span class="speaker-tabs-label">Người nói:</span>
       <div class="speaker-tabs-list" id="speakerTabsList"></div>
       <button type="button" class="add-tab-btn" id="addSpeakerBtn" title="Thêm thẻ người nói mới">
@@ -669,6 +969,76 @@
         <div id="interimSlot"></div>
       </div>
     </main>
+
+    <!-- TAB 2: Dedicated Languages Selection Tab -->
+    <section class="tab-panel" id="langPanel" role="tabpanel" aria-labelledby="tabLangBtn">
+      <div class="panel-inner">
+        <div>
+          <h2 class="panel-heading">🌐 Chọn Ngôn Ngữ Nói &amp; Đọc Kính Lucyd</h2>
+          <p class="panel-sub">
+            Chạm 1 lần để đổi cả ngôn ngữ <strong>nhận diện giọng nói</strong> lẫn giọng <strong>đọc qua loa kính Lucyd</strong>.
+          </p>
+        </div>
+
+        <div class="lang-grid" id="langGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Continuous Recording & Saved Conversations History -->
+    <section class="tab-panel" id="recordsPanel" role="tabpanel" aria-labelledby="tabRecordsBtn">
+      <div class="panel-inner">
+        <div>
+          <h2 class="panel-heading">📼 Ghi Toàn Bộ Hội Thoại (Khi Kính Lucyd Bật)</h2>
+          <p class="panel-sub">
+            Mọi câu nói đều được <strong>tự động lưu liên tục</strong> ngay trong trình duyệt — không mất chữ ngay cả khi tắt màn hình hay mở lại trang.
+          </p>
+        </div>
+
+        <div class="rec-summary-card">
+          <div class="rec-stats-row">
+            <div>
+              <div style="font-size: 19px; font-weight: 800" id="recSessionTitle">Phiên hiện tại</div>
+              <div class="session-meta" id="recSessionMeta">0 câu đã lưu • Thời lượng 00:00</div>
+            </div>
+            <div class="drawer-row">
+              <button type="button" class="btn btn-primary" id="archiveSessionBtn">💾 Lưu vào lịch sử &amp; Phiên mới</button>
+              <button type="button" class="btn" id="recExportCurrentBtn">⬇ Tải phiên này (.txt)</button>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <label for="lucydAutoRecordToggle">
+              👓 Tự động ghi toàn bộ hội thoại khi kính Lucyd bật nguồn<br />
+              <small style="font-weight:500;color:var(--text-muted)">Khi phát hiện kính Lucyd kết nối Bluetooth, ứng dụng tự bật ghi &amp; tự lưu lại vào lịch sử khi kính tắt.</small>
+            </label>
+            <input type="checkbox" id="lucydAutoRecordToggle" checked />
+          </div>
+
+          <div class="toggle-row">
+            <label for="rawAudioRecordToggle">
+              🎙️ Ghi thêm tệp âm thanh gốc (.m4a / .webm) ngoài bản chữ<br />
+              <small style="font-weight:500;color:var(--text-muted)">Bật nếu bạn muốn nghe lại hoặc tải xuống tệp âm thanh giọng nói thật của buổi trò chuyện.</small>
+            </label>
+            <input type="checkbox" id="rawAudioRecordToggle" />
+          </div>
+
+          <div id="audioPlaybackWrap" style="display: none; flex-direction: column; gap: 8px; padding-top: 4px">
+            <span class="drawer-title">Bản ghi âm thanh gốc gần nhất</span>
+            <audio id="recordedAudioPlayer" controls style="width: 100%"></audio>
+            <div class="drawer-row">
+              <a id="downloadAudioLink" class="btn btn-primary" download="ghi-am-hoi-thoai.webm">⬇ Tải tệp âm thanh</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="rec-stats-row">
+          <h3 style="margin: 0; font-size: 21px">Lịch sử các buổi trò chuyện đã lưu (<span id="savedSessionsCount">0</span>)</h3>
+          <button type="button" class="btn" id="clearAllHistoryBtn">🗑 Xóa toàn bộ lịch sử</button>
+        </div>
+
+        <div class="session-list" id="savedSessionsList"></div>
+      </div>
+    </section>
 
     <button type="button" class="btn btn-primary jump-latest-btn" id="jumpLatestBtn">
       ⬇ Câu mới nhất
@@ -732,11 +1102,63 @@
         <div class="drawer-section">
           <span class="drawer-title">Tiện ích hội thoại</span>
           <div class="drawer-row">
+            <button type="button" class="btn btn-primary" id="mOpenLucydFromDrawerBtn">👓 Kính Lucyd (Loa &amp; Chạm gọng)</button>
             <button type="button" class="btn" id="mDemoBtn">Xem thử mẫu</button>
             <button type="button" class="btn" id="mExportBtn">Lưu chữ (.txt)</button>
             <button type="button" class="btn" id="mClearBtn">Xóa màn hình</button>
             <button type="button" class="btn" id="mGuideBtn">📱 Hướng dẫn Micro iPhone</button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full Lucyd Smart Eyewear Modal (Mic + Open-Ear Vietnamese Read-Aloud + Temple Touch Controls) -->
+    <div class="modal-backdrop" id="lucydModal" role="dialog" aria-modal="true" aria-labelledby="lucydModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="lucydModalTitle">👓 Kính Thông Minh Lucyd (Bluetooth)</h2>
+          <button type="button" class="btn" id="closeLucydBtn">Đóng (Esc)</button>
+        </div>
+
+        <div class="drawer-section">
+          <div class="lucyd-status-card">
+            <span id="lucydDeviceStatus">Chưa quét kính Lucyd — ghép Bluetooth trong Cài đặt điện thoại/Mac rồi bấm Quét.</span>
+            <button type="button" class="btn btn-compact" id="lucydScanBtn">🔄 Quét</button>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <span class="drawer-title">1. Chế độ gọng kính &amp; Âm báo tai</span>
+          <div class="toggle-row">
+            <label for="lucydTouchToggle">👆 Bật điều khiển bằng chạm gọng kính Lucyd<br /><small style="font-weight:500;color:var(--text-muted)">Play/Pause = Bật/Tắt Micro • Next = Đổi người nói • Prev = Nghe lại câu vừa rồi</small></label>
+            <input type="checkbox" id="lucydTouchToggle" />
+          </div>
+          <div class="toggle-row">
+            <label for="lucydChimeToggle">🔔 Phát âm báo nhẹ vào loa kính khi bật / tắt Micro</label>
+            <input type="checkbox" id="lucydChimeToggle" checked />
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <span class="drawer-title">2. Đọc tiếng Việt qua loa mở tai kính Lucyd</span>
+          <div class="toggle-row">
+            <label for="lucydAutoReadToggle">🔊 Tự động đọc rõ từng câu mới vào kính Lucyd<br /><small style="font-weight:500;color:var(--text-muted)">Tự tạm dừng Micro khi đang đọc để chống vọng tiếng. Bạn cũng có thể bấm 🔊 trên bất kỳ câu nào!</small></label>
+            <input type="checkbox" id="lucydAutoReadToggle" />
+          </div>
+          <div class="drawer-row">
+            <span style="font-size:15px;font-weight:700">Tốc độ đọc:</span>
+            <input type="range" id="lucydRateSlider" class="font-slider" style="flex:1" min="0.65" max="1.25" step="0.05" value="0.85" />
+            <span class="font-readout" id="lucydRateValue">0.85×</span>
+            <button type="button" class="btn btn-primary" id="lucydTestSpeakerBtn">🔊 Thử loa kính</button>
+            <button type="button" class="btn" id="lucydStopSpeakBtn">⏹ Dừng đọc</button>
+          </div>
+        </div>
+
+        <div class="guide-tip">
+          <strong>Cách kết nối kính Lucyd nhanh:</strong><br />
+          1. Ghép Bluetooth kính <strong>Lucyd Lyte / Lucyd Armor</strong> trong <em>Cài đặt → Bluetooth</em> trên iPhone hoặc Mac.<br />
+          2. Kính Lucyd sẽ tự động làm <strong>Micro lọc ồn rảnh tay</strong> và <strong>loa mở tai</strong> ngay bên tai bạn.<br />
+          3. Khi bật <strong>Chạm gọng kính</strong>, bạn có thể gõ nút trên gọng kính Lucyd để bật/tắt Micro hoặc nghe lại câu nói mà không cần chạm vào màn hình!
         </div>
       </div>
     </div>
@@ -785,6 +1207,16 @@
           { id: 'spk-4', name: 'Con Tâm', color: '#F472B6' },
         ];
 
+        const LANGUAGES = [
+          { code: 'vi-VN', short: 'VI', flag: '🇻🇳', native: 'Tiếng Việt', label: 'Vietnamese', sample: 'Xin chào cả nhà, hôm nay mọi người khỏe không?', testPhrase: 'Xin chào, loa mở tai kính thông minh Lucyd đã sẵn sàng!' },
+          { code: 'en-US', short: 'EN', flag: '🇺🇸', native: 'English', label: 'English (US)', sample: 'Hello everyone, how are you doing today?', testPhrase: 'Hello, your Lucyd smart glasses open-ear speakers are ready!' },
+          { code: 'zh-CN', short: 'ZH', flag: '🇨🇳', native: '中文 (普通话)', label: 'Chinese (Mandarin)', sample: '大家好，今天过得怎么样？', testPhrase: '你好，Lucyd智能眼镜扬声器已准备就绪。' },
+          { code: 'es-ES', short: 'ES', flag: '🇪🇸', native: 'Español', label: 'Spanish', sample: '¡Hola a todos! ¿Cómo están hoy?', testPhrase: 'Hola, tus gafas inteligentes Lucyd están listas.' },
+          { code: 'fr-FR', short: 'FR', flag: '🇫🇷', native: 'Français', label: 'French', sample: 'Bonjour tout le monde, comment allez-vous ?', testPhrase: 'Bonjour, vos lunettes intelligentes Lucyd sont prêtes.' },
+          { code: 'ja-JP', short: 'JA', flag: '🇯🇵', native: '日本語', label: 'Japanese', sample: '皆さんこんにちは、お元気ですか？', testPhrase: 'こんにちは、Lucydスマートグラスの準備ができました。' },
+          { code: 'ko-KR', short: 'KO', flag: '🇰🇷', native: '한국어', label: 'Korean', sample: '안녕하세요 여러분, 오늘 기분이 어떠세요?', testPhrase: '안녕하세요, Lucyd 스마트 안경이 준비되었습니다.' },
+        ];
+
         const THEMES = ['dark', 'light', 'yellow'];
         const THEME_LABELS = { dark: '🌙 Tối', light: '☀️ Sáng', yellow: '💛 Vàng/Đen' };
 
@@ -793,15 +1225,55 @@
           emptyState: document.getElementById('emptyState'),
           messagesList: document.getElementById('messagesList'),
           interimSlot: document.getElementById('interimSlot'),
+          speakerTabsBar: document.getElementById('speakerTabsBar'),
           speakerTabsList: document.getElementById('speakerTabsList'),
           addSpeakerBtn: document.getElementById('addSpeakerBtn'),
           jumpLatestBtn: document.getElementById('jumpLatestBtn'),
+
+          tabChatBtn: document.getElementById('tabChatBtn'),
+          tabLangBtn: document.getElementById('tabLangBtn'),
+          tabRecordsBtn: document.getElementById('tabRecordsBtn'),
+          tabLangShort: document.getElementById('tabLangShort'),
+          tabRecordsCount: document.getElementById('tabRecordsCount'),
+          recLivePill: document.getElementById('recLivePill'),
+          recLiveLabel: document.getElementById('recLiveLabel'),
+          langPanel: document.getElementById('langPanel'),
+          langGrid: document.getElementById('langGrid'),
+          recordsPanel: document.getElementById('recordsPanel'),
+          recSessionTitle: document.getElementById('recSessionTitle'),
+          recSessionMeta: document.getElementById('recSessionMeta'),
+          archiveSessionBtn: document.getElementById('archiveSessionBtn'),
+          recExportCurrentBtn: document.getElementById('recExportCurrentBtn'),
+          lucydAutoRecordToggle: document.getElementById('lucydAutoRecordToggle'),
+          rawAudioRecordToggle: document.getElementById('rawAudioRecordToggle'),
+          audioPlaybackWrap: document.getElementById('audioPlaybackWrap'),
+          recordedAudioPlayer: document.getElementById('recordedAudioPlayer'),
+          downloadAudioLink: document.getElementById('downloadAudioLink'),
+          savedSessionsCount: document.getElementById('savedSessionsCount'),
+          savedSessionsList: document.getElementById('savedSessionsList'),
+          clearAllHistoryBtn: document.getElementById('clearAllHistoryBtn'),
+          samplePreviewText: document.querySelector('.sample-preview-text'),
 
           micSelect: document.getElementById('micSelect'),
           refreshMicsBtn: document.getElementById('refreshMicsBtn'),
           vuBars: [...document.querySelectorAll('#vuMeter span')],
           iphoneDetectedBadge: document.getElementById('iphoneDetectedBadge'),
+          lucydDetectedBadge: document.getElementById('lucydDetectedBadge'),
           micStatusNote: document.getElementById('micStatusNote'),
+          lucydBtn: document.getElementById('lucydBtn'),
+          mLucydBtn: document.getElementById('mLucydBtn'),
+          mOpenLucydFromDrawerBtn: document.getElementById('mOpenLucydFromDrawerBtn'),
+          lucydModal: document.getElementById('lucydModal'),
+          closeLucydBtn: document.getElementById('closeLucydBtn'),
+          lucydDeviceStatus: document.getElementById('lucydDeviceStatus'),
+          lucydScanBtn: document.getElementById('lucydScanBtn'),
+          lucydTouchToggle: document.getElementById('lucydTouchToggle'),
+          lucydChimeToggle: document.getElementById('lucydChimeToggle'),
+          lucydAutoReadToggle: document.getElementById('lucydAutoReadToggle'),
+          lucydRateSlider: document.getElementById('lucydRateSlider'),
+          lucydRateValue: document.getElementById('lucydRateValue'),
+          lucydTestSpeakerBtn: document.getElementById('lucydTestSpeakerBtn'),
+          lucydStopSpeakBtn: document.getElementById('lucydStopSpeakBtn'),
           iphoneGuideBtn: document.getElementById('iphoneGuideBtn'),
           emptyIphoneBtn: document.getElementById('emptyIphoneBtn'),
           iphoneGuideModal: document.getElementById('iphoneGuideModal'),
@@ -878,6 +1350,33 @@
         let fontSize = Number(safeLoad('lt_standalone_font', isSmallViewport ? 48 : 60)) || 60;
         let currentTheme = safeLoad('lt_standalone_theme', 'dark') || 'dark';
         let selectedMicId = safeLoad('lt_standalone_mic_id', 'default') || 'default';
+        let currentLangCode = safeLoad('lt_standalone_lang', 'vi-VN') || 'vi-VN';
+        if (!LANGUAGES.some((l) => l.code === currentLangCode)) currentLangCode = 'vi-VN';
+        let activeView = 'chat'; // 'chat' | 'lang' | 'records'
+
+        let lucydTouchEnabled = Boolean(safeLoad('lt_lucyd_touch', false));
+        let lucydChimeEnabled = safeLoad('lt_lucyd_chime', true) !== false;
+        let lucydAutoRead = Boolean(safeLoad('lt_lucyd_autoread', false));
+        let lucydAutoRecord = safeLoad('lt_lucyd_autorecord', true) !== false;
+        let rawAudioRecordEnabled = Boolean(safeLoad('lt_raw_audio_rec', false));
+        let lucydSpeechRate = Number(safeLoad('lt_lucyd_rate', 0.85)) || 0.85;
+        let lucydDetectedLabel = '';
+        let prevLucydConnected = false;
+        let silentAnchorAudio = null;
+        let silentAnchorUrl = null;
+        let pausedMicForTts = false;
+        let cachedVoice = null;
+
+        // Continuous Session Recording & Archive State
+        let currentSessionStart = Number(safeLoad('lt_current_session_start', 0)) || Date.now();
+        let savedSessions = safeLoad('lt_saved_sessions', []);
+        if (!Array.isArray(savedSessions)) savedSessions = [];
+        let recTimerInterval = null;
+        let recStartedAt = 0;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let audioRecordStream = null;
+        let recordedAudioUrl = null;
 
         let messages = [];
         let active = false;
@@ -1003,6 +1502,548 @@
           } catch {}
         }
 
+        const LUCYD_REGEX = /lucyd|lyte|armor|nautica|eddie\s*bauer|reebok|eyewear|glasses/i;
+
+        // =====================================================================
+        // Lucyd Smart Eyewear Engine: Chimes, Vi-VN Open-Ear TTS, Temple Touch
+        // =====================================================================
+
+        function playEarChime(kind) {
+          if (!lucydChimeEnabled) return;
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          try {
+            const ctx = new Ctx();
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            if (kind === 'on') {
+              osc.frequency.setValueAtTime(520, now);
+              osc.frequency.exponentialRampToValueAtTime(780, now + 0.11);
+            } else if (kind === 'switch') {
+              osc.frequency.setValueAtTime(660, now);
+            } else {
+              osc.frequency.setValueAtTime(620, now);
+              osc.frequency.exponentialRampToValueAtTime(400, now + 0.12);
+            }
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.11, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.16);
+            setTimeout(() => { try { ctx.close(); } catch {} }, 260);
+          } catch {}
+        }
+
+        function getCurrentLang() {
+          return LANGUAGES.find((l) => l.code === currentLangCode) || LANGUAGES[0];
+        }
+
+        function pickVoiceForLang(langCode) {
+          if (!('speechSynthesis' in window)) return null;
+          const voices = window.speechSynthesis.getVoices() || [];
+          const base = (langCode || 'vi-VN').split('-')[0].toLowerCase();
+          const exactRe = new RegExp('^' + (langCode || 'vi-VN').replace('-', '[-_]') + '$', 'i');
+          const baseRe = new RegExp('^' + base, 'i');
+          const picked =
+            voices.find((v) => exactRe.test(v.lang) && /linh|samantha|enhanced|premium|google|natural/i.test(v.name)) ||
+            voices.find((v) => exactRe.test(v.lang)) ||
+            voices.find((v) => baseRe.test(v.lang)) ||
+            null;
+          cachedVoice = picked;
+          return picked;
+        }
+
+        if ('speechSynthesis' in window) {
+          pickVoiceForLang(currentLangCode);
+          window.speechSynthesis.onvoiceschanged = () => pickVoiceForLang(currentLangCode);
+        }
+
+        function speakIntoLucyd(text, { announcePrefix = '', pauseMic = true, langOverride = null } = {}) {
+          if (!('speechSynthesis' in window)) {
+            showToast('Trình duyệt không hỗ trợ đọc giọng nói.');
+            return;
+          }
+          const fullText = (announcePrefix ? announcePrefix + ': ' : '') + (text || '').trim();
+          if (!fullText) return;
+
+          // Anti-echo: temporarily pause mic while speaking out of Lucyd's open-ear speakers
+          const shouldResumeMic = pauseMic && active;
+          if (shouldResumeMic) {
+            pausedMicForTts = true;
+            if (recognition) {
+              try { recognition.stop(); } catch {}
+            }
+          }
+
+          try {
+            const targetLang = langOverride || currentLangCode;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(fullText);
+            utter.lang = targetLang;
+            utter.rate = Math.min(1.25, Math.max(0.65, lucydSpeechRate));
+            utter.volume = 1.0;
+            const voice = pickVoiceForLang(targetLang);
+            if (voice) utter.voice = voice;
+
+            const finish = () => {
+              if (pausedMicForTts) {
+                pausedMicForTts = false;
+                if (active) {
+                  setTimeout(() => {
+                    if (active) startSpeech(true);
+                  }, 220);
+                }
+              }
+            };
+            utter.onend = finish;
+            utter.onerror = finish;
+            window.speechSynthesis.speak(utter);
+          } catch {
+            pausedMicForTts = false;
+          }
+        }
+
+        // =====================================================================
+        // View Tabs (Chat | Languages | Recordings) & Language Switcher
+        // =====================================================================
+
+        function switchView(view) {
+          activeView = ['chat', 'lang', 'records'].includes(view) ? view : 'chat';
+          const isChat = activeView === 'chat';
+          els.stage.style.display = isChat ? '' : 'none';
+          els.speakerTabsBar.style.display = isChat ? '' : 'none';
+          els.langPanel.classList.toggle('active', activeView === 'lang');
+          els.recordsPanel.classList.toggle('active', activeView === 'records');
+
+          [
+            [els.tabChatBtn, 'chat'],
+            [els.tabLangBtn, 'lang'],
+            [els.tabRecordsBtn, 'records'],
+          ].forEach(([btn, key]) => {
+            const sel = activeView === key;
+            btn.classList.toggle('active', sel);
+            btn.setAttribute('aria-selected', String(sel));
+          });
+
+          if (activeView === 'records') {
+            renderRecordingSummary();
+            renderSavedSessions();
+          }
+        }
+
+        function applyLanguage(code, { notify = true, switchBackToChat = false } = {}) {
+          const langObj = LANGUAGES.find((l) => l.code === code) || LANGUAGES[0];
+          currentLangCode = langObj.code;
+          safeSave('lt_standalone_lang', currentLangCode);
+          els.tabLangShort.textContent = `${langObj.flag} ${langObj.short}`;
+          if (els.samplePreviewText) {
+            els.samplePreviewText.textContent = langObj.sample;
+          }
+          pickVoiceForLang(currentLangCode);
+          setMicUi(active);
+          renderLanguageGrid();
+          updateLucydMediaMetadata();
+
+          // If mic is already live, seamlessly switch recognition to the newly chosen language
+          if (active && recognition) {
+            try { recognition.stop(); } catch {}
+          }
+          if (notify) {
+            showToast(`Đã chọn ngôn ngữ: ${langObj.flag} ${langObj.native} (${langObj.code})`);
+          }
+          if (switchBackToChat) {
+            switchView('chat');
+          }
+        }
+
+        function renderLanguageGrid() {
+          els.langGrid.innerHTML = '';
+          LANGUAGES.forEach((lang) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'lang-card' + (lang.code === currentLangCode ? ' selected' : '');
+            btn.dataset.langCode = lang.code;
+            btn.innerHTML =
+              '<span class="lang-flag">' + lang.flag + '</span>' +
+              '<span class="lang-info">' +
+                '<span class="lang-native"></span>' +
+                '<span class="lang-code"></span>' +
+              '</span>';
+            btn.querySelector('.lang-native').textContent = lang.native;
+            btn.querySelector('.lang-code').textContent = `${lang.label} • ${lang.code}`;
+            btn.addEventListener('click', () => {
+              applyLanguage(lang.code, { notify: true, switchBackToChat: true });
+            });
+            els.langGrid.appendChild(btn);
+          });
+        }
+
+        // =====================================================================
+        // Continuous Recording Persistence, Lucyd Auto-Record & Audio Recorder
+        // =====================================================================
+
+        function formatDuration(ms) {
+          const totalSec = Math.max(0, Math.floor(ms / 1000));
+          const hh = Math.floor(totalSec / 3600);
+          const mm = Math.floor((totalSec % 3600) / 60);
+          const ss = totalSec % 60;
+          const pad = (n) => String(n).padStart(2, '0');
+          return hh > 0 ? `${pad(hh)}:${pad(mm)}:${pad(ss)}` : `${pad(mm)}:${pad(ss)}`;
+        }
+
+        function formatDateTime(ts) {
+          const d = new Date(ts);
+          const pad = (n) => String(n).padStart(2, '0');
+          return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        function persistCurrentSession() {
+          safeSave('lt_current_session', messages);
+          safeSave('lt_current_session_start', currentSessionStart);
+          renderRecordingSummary();
+        }
+
+        function renderRecordingSummary() {
+          const count = messages.length;
+          const elapsed = active && recStartedAt ? Date.now() - recStartedAt : (count > 0 ? Date.now() - currentSessionStart : 0);
+          els.tabRecordsCount.textContent = String(savedSessions.length + (count > 0 ? 1 : 0));
+          els.savedSessionsCount.textContent = String(savedSessions.length);
+          els.recSessionTitle.textContent = lucydDetectedLabel
+            ? `Phiên hiện tại (${lucydDetectedLabel})`
+            : 'Phiên hiện tại (Tự động lưu)';
+          els.recSessionMeta.textContent =
+            `${count} câu đã ghi • Bắt đầu ${formatDateTime(currentSessionStart)} • Thời lượng ${formatDuration(elapsed)}`;
+          els.recLivePill.classList.toggle('recording', active);
+          els.recLiveLabel.textContent = active
+            ? `REC ${formatDuration(Date.now() - (recStartedAt || Date.now()))} • ${count} câu`
+            : count > 0
+              ? `Đã lưu ${count} câu`
+              : 'Tự ghi: Sẵn sàng';
+          els.lucydAutoRecordToggle.checked = lucydAutoRecord;
+          els.rawAudioRecordToggle.checked = rawAudioRecordEnabled;
+        }
+
+        function startRecTimer() {
+          if (!recStartedAt) recStartedAt = Date.now();
+          if (recTimerInterval) clearInterval(recTimerInterval);
+          recTimerInterval = setInterval(renderRecordingSummary, 1000);
+          renderRecordingSummary();
+        }
+
+        function stopRecTimer() {
+          if (recTimerInterval) {
+            clearInterval(recTimerInterval);
+            recTimerInterval = null;
+          }
+          renderRecordingSummary();
+        }
+
+        async function startRawAudioRecording() {
+          if (!rawAudioRecordEnabled) return;
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+            return;
+          }
+          if (mediaRecorder && mediaRecorder.state === 'recording') return;
+          try {
+            const constraint =
+              selectedMicId && selectedMicId !== 'default'
+                ? { deviceId: { exact: selectedMicId } }
+                : true;
+            audioRecordStream = await navigator.mediaDevices.getUserMedia({ audio: constraint });
+            const preferredMime = MediaRecorder.isTypeSupported('audio/mp4')
+              ? 'audio/mp4'
+              : MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+                ? 'audio/webm;codecs=opus'
+                : '';
+            mediaRecorder = preferredMime
+              ? new MediaRecorder(audioRecordStream, { mimeType: preferredMime })
+              : new MediaRecorder(audioRecordStream);
+            audioChunks = [];
+            mediaRecorder.ondataavailable = (ev) => {
+              if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+            };
+            mediaRecorder.onstop = () => {
+              if (audioChunks.length > 0) {
+                const mime = mediaRecorder.mimeType || 'audio/webm';
+                const ext = mime.includes('mp4') ? 'm4a' : 'webm';
+                const blob = new Blob(audioChunks, { type: mime });
+                if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
+                recordedAudioUrl = URL.createObjectURL(blob);
+                els.recordedAudioPlayer.src = recordedAudioUrl;
+                els.downloadAudioLink.href = recordedAudioUrl;
+                els.downloadAudioLink.download = `ghi-am-hoi-thoai-${Date.now()}.${ext}`;
+                els.audioPlaybackWrap.style.display = 'flex';
+              }
+              if (audioRecordStream) {
+                audioRecordStream.getTracks().forEach((t) => t.stop());
+                audioRecordStream = null;
+              }
+            };
+            mediaRecorder.start(2000);
+          } catch {
+            // Audio capture unavailable; transcript recording continues uninterrupted
+          }
+        }
+
+        function stopRawAudioRecording() {
+          if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            try { mediaRecorder.stop(); } catch {}
+          } else if (audioRecordStream) {
+            audioRecordStream.getTracks().forEach((t) => t.stop());
+            audioRecordStream = null;
+          }
+        }
+
+        function buildTranscriptTxt(sessionMsgs, startedAt, label) {
+          const header = [
+            `TRÒ CHUYỆN CHỮ TO — BẢN GHI (${formatDateTime(startedAt)})`,
+            label ? `Thiết bị: ${label}` : '',
+            '----------------------------',
+            '',
+          ].filter(Boolean);
+          if (!sessionMsgs || sessionMsgs.length === 0) {
+            header.push('(Chưa có nội dung)');
+          } else {
+            sessionMsgs.forEach((m) => {
+              const langPart = m.lang ? `[${m.lang.split('-')[0].toUpperCase()}] ` : '';
+              header.push(`[${m.time}] ${langPart}${m.name}: ${m.text}`);
+            });
+          }
+          return '\uFEFF' + header.join('\n') + '\n';
+        }
+
+        function downloadTxtFile(content, filename) {
+          const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = filename;
+          a.click();
+        }
+
+        function archiveCurrentSession({ resetScreen = true, reason = '' } = {}) {
+          if (messages.length === 0) {
+            if (resetScreen) showToast('Phiên hiện tại chưa có câu nào để lưu.');
+            return false;
+          }
+          const endedAt = Date.now();
+          const entry = {
+            id: 'sess-' + endedAt.toString(36),
+            startedAt: currentSessionStart,
+            endedAt,
+            durationMs: Math.max(0, endedAt - currentSessionStart),
+            deviceLabel: lucydDetectedLabel || 'Micro máy / Điện thoại',
+            reason,
+            messages: messages.map((m) => ({ ...m })),
+          };
+          savedSessions.unshift(entry);
+          if (savedSessions.length > 30) savedSessions = savedSessions.slice(0, 30);
+          safeSave('lt_saved_sessions', savedSessions);
+
+          if (resetScreen) {
+            messages = [];
+            lastInterimText = '';
+            currentSessionStart = Date.now();
+            recStartedAt = active ? Date.now() : 0;
+            els.messagesList.innerHTML = '';
+            els.interimSlot.innerHTML = '';
+            persistCurrentSession();
+            updateEmptyAndUndo();
+          }
+          renderSavedSessions();
+          renderRecordingSummary();
+          return true;
+        }
+
+        function renderSavedSessions() {
+          els.savedSessionsList.innerHTML = '';
+          els.savedSessionsCount.textContent = String(savedSessions.length);
+          if (savedSessions.length === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'panel-sub';
+            empty.textContent = 'Chưa có buổi trò chuyện nào được lưu vào lịch sử. Bấm "Lưu vào lịch sử & Phiên mới" hoặc tắt kính Lucyd sau khi nói để tự lưu.';
+            els.savedSessionsList.appendChild(empty);
+            return;
+          }
+
+          savedSessions.forEach((sess) => {
+            const card = document.createElement('article');
+            card.className = 'session-card';
+            const firstLine = sess.messages[0]
+              ? `${sess.messages[0].name}: ${sess.messages[0].text}`
+              : '(Trống)';
+            card.innerHTML =
+              '<div class="session-card-head">' +
+                '<div>' +
+                  '<div class="session-title"></div>' +
+                  '<div class="session-meta"></div>' +
+                '</div>' +
+                '<div class="drawer-row">' +
+                  '<button type="button" class="btn btn-compact s-view">👁 Xem lại</button>' +
+                  '<button type="button" class="btn btn-compact s-dl">⬇ Tải .txt</button>' +
+                  '<button type="button" class="btn btn-compact s-del">🗑</button>' +
+                '</div>' +
+              '</div>' +
+              '<p class="session-preview"></p>' +
+              '<div class="session-transcript-box"></div>';
+
+            card.querySelector('.session-title').textContent =
+              `🗓 ${formatDateTime(sess.startedAt)} (${sess.messages.length} câu)`;
+            card.querySelector('.session-meta').textContent =
+              `${sess.deviceLabel || 'Hội thoại'} • Thời lượng ${formatDuration(sess.durationMs || 0)}`;
+            card.querySelector('.session-preview').textContent = firstLine;
+
+            const box = card.querySelector('.session-transcript-box');
+            box.textContent = buildTranscriptTxt(sess.messages, sess.startedAt, sess.deviceLabel).replace(/^\uFEFF/, '');
+
+            card.querySelector('.s-view').addEventListener('click', () => {
+              box.classList.toggle('open');
+            });
+            card.querySelector('.s-dl').addEventListener('click', () => {
+              const txt = buildTranscriptTxt(sess.messages, sess.startedAt, sess.deviceLabel);
+              downloadTxtFile(txt, `hoi-thoai-${sess.id}.txt`);
+            });
+            card.querySelector('.s-del').addEventListener('click', () => {
+              savedSessions = savedSessions.filter((s) => s.id !== sess.id);
+              safeSave('lt_saved_sessions', savedSessions);
+              renderSavedSessions();
+              renderRecordingSummary();
+            });
+
+            els.savedSessionsList.appendChild(card);
+          });
+        }
+
+        function createSilentWavUrl() {
+          if (silentAnchorUrl) return silentAnchorUrl;
+          const sampleRate = 8000;
+          const numSamples = sampleRate; // 1 second of silence
+          const buf = new ArrayBuffer(44 + numSamples);
+          const view = new DataView(buf);
+          const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+          writeStr(0, 'RIFF');
+          view.setUint32(4, 36 + numSamples, true);
+          writeStr(8, 'WAVE');
+          writeStr(12, 'fmt ');
+          view.setUint32(16, 16, true);
+          view.setUint16(20, 1, true); // PCM
+          view.setUint16(22, 1, true); // Mono
+          view.setUint32(24, sampleRate, true);
+          view.setUint32(28, sampleRate, true);
+          view.setUint16(32, 1, true);
+          view.setUint16(34, 8, true); // 8-bit
+          writeStr(36, 'data');
+          view.setUint32(40, numSamples, true);
+          new Uint8Array(buf, 44).fill(128); // 8-bit PCM silence = 0x80
+          silentAnchorUrl = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+          return silentAnchorUrl;
+        }
+
+        function updateLucydMediaMetadata() {
+          if (!('mediaSession' in navigator)) return;
+          try {
+            const spk = currentSpeaker();
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: active ? '🎤 Đang nghe — Trò Chuyện Chữ To' : 'Trò Chuyện Chữ To (Chạm gọng để nói)',
+              artist: 'Người nói: ' + spk.name,
+              album: lucydDetectedLabel || 'Kính Lucyd — Tiếng Việt',
+            });
+            navigator.mediaSession.playbackState = lucydTouchEnabled ? 'playing' : 'none';
+          } catch {}
+        }
+
+        function updateLucydButtonsUi() {
+          const isEngaged = Boolean(lucydDetectedLabel || lucydTouchEnabled || lucydAutoRead);
+          els.lucydBtn.classList.toggle('lucyd-active-btn', isEngaged);
+          els.mLucydBtn.classList.toggle('lucyd-active-btn', isEngaged);
+          els.lucydBtn.textContent = lucydDetectedLabel
+            ? '👓 Lucyd (Đã kết nối)'
+            : isEngaged
+              ? '👓 Lucyd (Đang bật)'
+              : '👓 Kính Lucyd';
+          els.lucydTouchToggle.checked = lucydTouchEnabled;
+          els.lucydChimeToggle.checked = lucydChimeEnabled;
+          els.lucydAutoReadToggle.checked = lucydAutoRead;
+          els.lucydRateSlider.value = String(lucydSpeechRate);
+          els.lucydRateValue.textContent = lucydSpeechRate.toFixed(2) + '×';
+        }
+
+        function enableLucydTempleControls(enable) {
+          lucydTouchEnabled = Boolean(enable);
+          safeSave('lt_lucyd_touch', lucydTouchEnabled);
+
+          if (!('mediaSession' in navigator)) {
+            if (lucydTouchEnabled) {
+              showToast('Trình duyệt không hỗ trợ Media Session cho nút chạm gọng kính.');
+            }
+            updateLucydButtonsUi();
+            return;
+          }
+
+          if (lucydTouchEnabled) {
+            if (!silentAnchorAudio) {
+              silentAnchorAudio = document.createElement('audio');
+              silentAnchorAudio.loop = true;
+              silentAnchorAudio.playsInline = true;
+              silentAnchorAudio.src = createSilentWavUrl();
+            }
+            silentAnchorAudio.play().catch(() => {});
+
+            const setHandler = (action, fn) => {
+              try { navigator.mediaSession.setActionHandler(action, fn); } catch {}
+            };
+
+            // Play / Pause temple gesture => Toggle Microphone hands-free!
+            setHandler('play', () => {
+              toggleMic();
+              if (silentAnchorAudio) silentAnchorAudio.play().catch(() => {});
+              updateLucydMediaMetadata();
+            });
+            setHandler('pause', () => {
+              toggleMic();
+              if (silentAnchorAudio) silentAnchorAudio.play().catch(() => {});
+              updateLucydMediaMetadata();
+            });
+            // Next track temple gesture => Next Speaker Tab + announce in Lucyd ears!
+            setHandler('nexttrack', () => {
+              const idx = speakers.findIndex((s) => s.id === activeSpeakerId);
+              const next = speakers[(idx + 1) % speakers.length];
+              if (next) {
+                activeSpeakerId = next.id;
+                persistSpeakers();
+                renderSpeakerTabs(false);
+                syncLiveInterimSpeaker();
+                playEarChime('switch');
+                speakIntoLucyd(next.name, { pauseMic: false });
+                updateLucydMediaMetadata();
+              }
+            });
+            // Previous track temple gesture => Replay last sentence into Lucyd glasses!
+            setHandler('previoustrack', () => {
+              if (messages.length > 0) {
+                const last = messages[messages.length - 1];
+                speakIntoLucyd(last.text, { announcePrefix: last.name, pauseMic: true });
+              } else {
+                speakIntoLucyd('Chưa có câu nói nào để nghe lại', { pauseMic: false });
+              }
+            });
+            updateLucydMediaMetadata();
+            showToast('Đã bật điều khiển chạm gọng kính Lucyd!');
+          } else {
+            if (silentAnchorAudio) {
+              try { silentAnchorAudio.pause(); } catch {}
+            }
+            ['play', 'pause', 'nexttrack', 'previoustrack'].forEach((a) => {
+              try { navigator.mediaSession.setActionHandler(a, null); } catch {}
+            });
+            try { navigator.mediaSession.playbackState = 'none'; } catch {}
+          }
+          updateLucydButtonsUi();
+        }
+
         async function refreshMicDevices(requestPermission = false) {
           if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
           if (requestPermission && navigator.mediaDevices.getUserMedia) {
@@ -1010,39 +2051,78 @@
               const tmp = await navigator.mediaDevices.getUserMedia({ audio: true });
               tmp.getTracks().forEach((t) => t.stop());
             } catch {
-              showToast('Hãy mở bằng Chrome/Safari và chọn Cho phép Micro.');
+              showToast('Hãy mở bằng Safari/Chrome và chọn Cho phép Micro.');
               return;
             }
           }
           try {
             const devices = await navigator.mediaDevices.enumerateDevices();
             const inputs = devices.filter((d) => d.kind === 'audioinput');
+            const lucydAny = devices.find(
+              (d) => (d.kind === 'audioinput' || d.kind === 'audiooutput') && LUCYD_REGEX.test(d.label || '')
+            );
+            lucydDetectedLabel = lucydAny ? lucydAny.label : '';
+
             els.micSelect.innerHTML = '';
             if (inputs.length === 0) {
               const opt = document.createElement('option');
               opt.value = 'default';
               opt.textContent = 'Mặc định hệ thống (nhấn 🔄 để quét)';
               els.micSelect.appendChild(opt);
-              return;
             }
+
             let foundIphone = false;
             inputs.forEach((dev, idx) => {
               const label = dev.label || `Micro #${idx + 1}`;
               const isIphone = /iphone/i.test(label);
+              const isLucyd = LUCYD_REGEX.test(label);
               if (isIphone) foundIphone = true;
               const opt = document.createElement('option');
               opt.value = dev.deviceId || 'default';
-              opt.textContent = (isIphone ? '📱 ' : '🎙️ ') + label;
+              opt.textContent = (isLucyd ? '👓 ' : isIphone ? '📱 ' : '🎙️ ') + label;
               els.micSelect.appendChild(opt);
             });
+
             els.iphoneDetectedBadge.classList.toggle('visible', foundIphone);
-            if ([...els.micSelect.options].some((o) => o.value === selectedMicId)) {
-              els.micSelect.value = selectedMicId;
+            els.lucydDetectedBadge.classList.toggle('visible', Boolean(lucydDetectedLabel));
+            if (lucydDetectedLabel) {
+              els.lucydDeviceStatus.textContent = '✅ Đã phát hiện kính Lucyd: ' + lucydDetectedLabel;
             } else {
-              const iphoneOpt = [...els.micSelect.options].find((o) => /iphone/i.test(o.textContent));
-              els.micSelect.value = iphoneOpt ? iphoneOpt.value : els.micSelect.options[0].value;
-              selectedMicId = els.micSelect.value;
+              els.lucydDeviceStatus.textContent =
+                'Chưa thấy tên kính Lucyd — ghép Bluetooth trong Cài đặt iPhone/Mac rồi bấm Quét (vẫn có thể bật loa đọc & chạm gọng ngay bên dưới).';
             }
+
+            if (inputs.length > 0) {
+              if ([...els.micSelect.options].some((o) => o.value === selectedMicId)) {
+                els.micSelect.value = selectedMicId;
+              } else {
+                const lucydOpt = [...els.micSelect.options].find((o) => LUCYD_REGEX.test(o.textContent));
+                const iphoneOpt = [...els.micSelect.options].find((o) => /iphone/i.test(o.textContent));
+                els.micSelect.value = (lucydOpt || iphoneOpt || els.micSelect.options[0]).value;
+                selectedMicId = els.micSelect.value;
+              }
+            }
+            const wasLucydConnected = prevLucydConnected;
+            const isLucydConnected = Boolean(lucydDetectedLabel);
+            prevLucydConnected = isLucydConnected;
+
+            updateLucydButtonsUi();
+            renderRecordingSummary();
+
+            // Auto-start recording when Lucyd glasses power on & connect!
+            if (isLucydConnected && !wasLucydConnected && lucydAutoRecord && !active) {
+              showToast(`👓 Kính ${lucydDetectedLabel} đã bật — đang tự động ghi hội thoại!`);
+              startSpeech(false);
+            }
+            // Auto-archive session when Lucyd glasses power off & disconnect!
+            if (!isLucydConnected && wasLucydConnected && lucydAutoRecord) {
+              if (active) toggleMic();
+              if (messages.length > 0) {
+                archiveCurrentSession({ resetScreen: false, reason: 'lucyd-power-off' });
+                showToast('👓 Kính Lucyd đã tắt — đã tự lưu toàn bộ cuộc trò chuyện vào mục Đã ghi!');
+              }
+            }
+
             if (requestPermission || active) startVuMonitor(els.micSelect.value);
           } catch {}
         }
@@ -1243,6 +2323,35 @@
           return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
         }
 
+        function renderMessageCard(msgObj) {
+          const card = document.createElement('article');
+          card.className = 'msg-card';
+          card.style.setProperty('--speaker-color', msgObj.color || '#38BDF8');
+          const shortLang = (msgObj.lang || currentLangCode).split('-')[0].toUpperCase();
+          card.innerHTML =
+            '<div class="msg-meta">' +
+              '<div class="speaker-tag"><span class="speaker-dot"></span><span></span></div>' +
+              '<div class="msg-meta-right">' +
+                '<span class="lang-tag-pill"></span>' +
+                '<button type="button" class="speak-card-btn" title="Nghe lại câu này qua kính Lucyd / loa">🔊</button>' +
+                '<time class="msg-time"></time>' +
+              '</div>' +
+            '</div>' +
+            '<p class="msg-text"></p>';
+          card.querySelector('.speaker-tag span:last-child').textContent = msgObj.name;
+          card.querySelector('.lang-tag-pill').textContent = shortLang;
+          card.querySelector('.msg-time').textContent = msgObj.time;
+          card.querySelector('.msg-text').textContent = msgObj.text;
+          card.querySelector('.speak-card-btn').addEventListener('click', () => {
+            speakIntoLucyd(msgObj.text, {
+              announcePrefix: msgObj.name,
+              pauseMic: true,
+              langOverride: msgObj.lang || currentLangCode,
+            });
+          });
+          els.messagesList.appendChild(card);
+        }
+
         function addMessage(name, color, text, skipDedupe = false) {
           const cleaned = text.replace(/\s+/g, ' ').trim();
           if (!cleaned) return;
@@ -1255,25 +2364,34 @@
             lastFinalAt = nowMs;
           }
 
+          if (messages.length === 0) {
+            currentSessionStart = Date.now();
+          }
+
           const now = new Date();
-          messages.push({ name, color, text: cleaned, time: formatTime(now) });
-          const card = document.createElement('article');
-          card.className = 'msg-card';
-          card.style.setProperty('--speaker-color', color);
-          card.innerHTML =
-            '<div class="msg-meta">' +
-              '<div class="speaker-tag"><span class="speaker-dot"></span><span></span></div>' +
-              '<time class="msg-time"></time>' +
-            '</div>' +
-            '<p class="msg-text"></p>';
-          card.querySelector('.speaker-tag span:last-child').textContent = name;
-          card.querySelector('.msg-time').textContent = formatTime(now);
-          card.querySelector('.msg-text').textContent = cleaned;
-          els.messagesList.appendChild(card);
+          const msgObj = {
+            name,
+            color,
+            text: cleaned,
+            lang: currentLangCode,
+            time: formatTime(now),
+            ts: now.getTime(),
+          };
+          messages.push(msgObj);
+          renderMessageCard(msgObj);
           els.interimSlot.innerHTML = '';
           lastInterimText = '';
+          persistCurrentSession();
           updateEmptyAndUndo();
           scrollToBottom();
+
+          if (lucydAutoRead) {
+            speakIntoLucyd(cleaned, {
+              announcePrefix: name,
+              pauseMic: true,
+              langOverride: currentLangCode,
+            });
+          }
         }
 
         function undoLastMessage() {
@@ -1282,6 +2400,7 @@
           if (els.messagesList.lastElementChild) {
             els.messagesList.lastElementChild.remove();
           }
+          persistCurrentSession();
           updateEmptyAndUndo();
           showToast('Đã xóa câu vừa nói.');
         }
@@ -1314,13 +2433,18 @@
         }
 
         function setMicUi(on) {
+          const lang = getCurrentLang();
           els.micBtn.classList.toggle('btn-danger-active', on);
           els.micBtn.classList.toggle('btn-primary', !on);
-          els.micBtn.textContent = on ? '⏹ Đang nghe... (Dừng)' : '🎤 Bắt đầu nói (vi-VN)';
+          els.micBtn.textContent = on
+            ? `⏹ Đang ghi (${lang.short})...`
+            : `🎤 Bắt đầu nói (${lang.short})`;
 
           els.mMicBtn.classList.toggle('btn-danger-active', on);
           els.mMicBtn.classList.toggle('btn-primary', !on);
-          els.mMicBtn.textContent = on ? '⏹ ĐANG NGHE — CHẠM ĐỂ DỪNG' : '🎤 CHẠM ĐỂ NÓI (Tiếng Việt)';
+          els.mMicBtn.textContent = on
+            ? `⏹ ĐANG GHI (${lang.short}) — CHẠM ĐỂ DỪNG`
+            : `🎤 CHẠM ĐỂ NÓI (${lang.native})`;
         }
 
         const isIOS =
@@ -1336,7 +2460,7 @@
           requestAnimationFrame(() => els.fallbackInput.focus());
         }
 
-        function startSpeech() {
+        function startSpeech(silentResume = false) {
           const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!SR) {
             openFallbackDictation(
@@ -1349,11 +2473,17 @@
           active = true;
           autoRestartCount = 0;
           setMicUi(true);
+          startRecTimer();
+          if (!silentResume) {
+            playEarChime('on');
+            startRawAudioRecording();
+          }
+          updateLucydMediaMetadata();
 
           const launch = (isAutoRestart = false) => {
             if (!active) return;
             const rec = new SR();
-            rec.lang = 'vi-VN';
+            rec.lang = currentLangCode;
             rec.interimResults = true;
             // Keep continuous=true on iPhone Safari too so it keeps listening across multiple sentences!
             rec.continuous = true;
@@ -1397,6 +2527,9 @@
               }
             };
             rec.onend = () => {
+              if (pausedMicForTts) {
+                return;
+              }
               if (lastInterimText) {
                 const spk = currentSpeaker();
                 addMessage(spk.name, spk.color, lastInterimText);
@@ -1413,6 +2546,8 @@
                 const stoppedAfterAuto = active;
                 active = false;
                 setMicUi(false);
+                stopRecTimer();
+                stopRawAudioRecording();
                 stopVuMonitor();
                 releaseWakeLock();
                 if (stoppedAfterAuto) {
@@ -1426,6 +2561,8 @@
             } catch (err) {
               active = false;
               setMicUi(false);
+              stopRecTimer();
+              stopRawAudioRecording();
               stopVuMonitor();
               releaseWakeLock();
               if (isAutoRestart) {
@@ -1448,7 +2585,12 @@
         function toggleMic() {
           if (active) {
             active = false;
+            pausedMicForTts = false;
             setMicUi(false);
+            stopRecTimer();
+            stopRawAudioRecording();
+            playEarChime('off');
+            updateLucydMediaMetadata();
             stopVuMonitor();
             releaseWakeLock();
             if (recognition) { try { recognition.stop(); } catch {} }
@@ -1474,27 +2616,107 @@
 
         function exportTranscript() {
           closeSettings();
-          const lines = messages.map((m) => `[${m.time}] ${m.name}: ${m.text}`);
-          const blob = new Blob(['\uFEFF' + (lines.join('\n') || '(Chưa có nội dung)') + '\n'], { type: 'text/plain;charset=utf-8' });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = 'tro-chuyen-chu-to.txt';
-          a.click();
+          const txt = buildTranscriptTxt(messages, currentSessionStart, lucydDetectedLabel || 'Phiên hiện tại');
+          downloadTxtFile(txt, 'tro-chuyen-chu-to.txt');
         }
 
         function clearAll() {
           closeSettings();
+          if (messages.length > 0 && lucydAutoRecord) {
+            archiveCurrentSession({ resetScreen: true, reason: 'manual-clear' });
+            showToast('Đã tự lưu bản cũ vào mục Đã ghi và làm trống màn hình!');
+            return;
+          }
           messages = [];
           lastInterimText = '';
+          currentSessionStart = Date.now();
           els.messagesList.innerHTML = '';
           els.interimSlot.innerHTML = '';
+          persistCurrentSession();
           updateEmptyAndUndo();
         }
 
         function openSettings() { els.mobileSettingsModal.classList.add('open'); }
         function closeSettings() { els.mobileSettingsModal.classList.remove('open'); }
-        function openGuide() { closeSettings(); els.iphoneGuideModal.classList.add('open'); }
+        function openGuide() { closeSettings(); closeLucyd(); els.iphoneGuideModal.classList.add('open'); }
         function closeGuide() { els.iphoneGuideModal.classList.remove('open'); }
+        function openLucyd() { closeSettings(); closeGuide(); els.lucydModal.classList.add('open'); refreshMicDevices(false); }
+        function closeLucyd() { els.lucydModal.classList.remove('open'); }
+
+        els.lucydBtn.addEventListener('click', openLucyd);
+        els.mLucydBtn.addEventListener('click', openLucyd);
+        els.mOpenLucydFromDrawerBtn.addEventListener('click', openLucyd);
+        els.closeLucydBtn.addEventListener('click', closeLucyd);
+        els.lucydModal.addEventListener('click', (e) => {
+          if (e.target === els.lucydModal) closeLucyd();
+        });
+        els.lucydScanBtn.addEventListener('click', () => refreshMicDevices(true));
+        els.lucydTouchToggle.addEventListener('change', (e) => enableLucydTempleControls(e.target.checked));
+        els.lucydChimeToggle.addEventListener('change', (e) => {
+          lucydChimeEnabled = e.target.checked;
+          safeSave('lt_lucyd_chime', lucydChimeEnabled);
+          if (lucydChimeEnabled) playEarChime('on');
+        });
+        els.lucydAutoReadToggle.addEventListener('change', (e) => {
+          lucydAutoRead = e.target.checked;
+          safeSave('lt_lucyd_autoread', lucydAutoRead);
+          updateLucydButtonsUi();
+          if (lucydAutoRead) {
+            speakIntoLucyd('Đã bật tự động đọc qua kính Lucyd', { pauseMic: false });
+          }
+        });
+        els.lucydRateSlider.addEventListener('input', (e) => {
+          lucydSpeechRate = Number(e.target.value) || 0.85;
+          els.lucydRateValue.textContent = lucydSpeechRate.toFixed(2) + '×';
+          safeSave('lt_lucyd_rate', lucydSpeechRate);
+        });
+        els.lucydTestSpeakerBtn.addEventListener('click', () => {
+          playEarChime('on');
+          const lang = getCurrentLang();
+          speakIntoLucyd(lang.testPhrase, { pauseMic: false, langOverride: lang.code });
+        });
+        els.lucydStopSpeakBtn.addEventListener('click', () => {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        });
+
+        // 3-Tab navigation & Recording controls
+        els.tabChatBtn.addEventListener('click', () => switchView('chat'));
+        els.tabLangBtn.addEventListener('click', () => switchView('lang'));
+        els.tabRecordsBtn.addEventListener('click', () => switchView('records'));
+
+        els.archiveSessionBtn.addEventListener('click', () => {
+          if (archiveCurrentSession({ resetScreen: true, reason: 'manual-archive' })) {
+            showToast('Đã lưu buổi trò chuyện vào lịch sử và mở phiên mới!');
+          }
+        });
+        els.recExportCurrentBtn.addEventListener('click', exportTranscript);
+        els.lucydAutoRecordToggle.addEventListener('change', (e) => {
+          lucydAutoRecord = e.target.checked;
+          safeSave('lt_lucyd_autorecord', lucydAutoRecord);
+          showToast(
+            lucydAutoRecord
+              ? 'Đã bật tự động ghi toàn bộ hội thoại khi kính Lucyd bật!'
+              : 'Đã tắt tự động ghi theo nguồn kính Lucyd.'
+          );
+        });
+        els.rawAudioRecordToggle.addEventListener('change', (e) => {
+          rawAudioRecordEnabled = e.target.checked;
+          safeSave('lt_raw_audio_rec', rawAudioRecordEnabled);
+          if (rawAudioRecordEnabled && active) {
+            startRawAudioRecording();
+          } else if (!rawAudioRecordEnabled) {
+            stopRawAudioRecording();
+          }
+        });
+        els.clearAllHistoryBtn.addEventListener('click', () => {
+          if (savedSessions.length === 0) return;
+          if (window.confirm('Xóa toàn bộ lịch sử các buổi trò chuyện đã lưu?')) {
+            savedSessions = [];
+            safeSave('lt_saved_sessions', savedSessions);
+            renderSavedSessions();
+            renderRecordingSummary();
+          }
+        });
 
         // Event wiring
         els.micSelect.addEventListener('change', () => {
@@ -1576,7 +2798,7 @@
         els.expandBarBtn.addEventListener('click', () => document.body.classList.remove('toolbar-collapsed'));
 
         document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') { closeGuide(); closeSettings(); }
+          if (e.key === 'Escape') { closeGuide(); closeSettings(); closeLucyd(); }
           if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
           if (e.key === '+' || e.key === '=') applyFontSize(fontSize + 5);
           else if (e.key === '-' || e.key === '_') applyFontSize(fontSize - 5);
@@ -1591,10 +2813,22 @@
           }
         });
 
+        // Restore any persistently recorded sentences from the active session!
+        const restored = safeLoad('lt_current_session', []);
+        if (Array.isArray(restored) && restored.length > 0) {
+          messages = restored;
+          messages.forEach((m) => renderMessageCard(m));
+        }
+
         renderSpeakerTabs(false);
+        renderLanguageGrid();
+        applyLanguage(currentLangCode, { notify: false, switchBackToChat: false });
         applyFontSize(fontSize);
         applyTheme(currentTheme);
         updateEmptyAndUndo();
+        updateLucydButtonsUi();
+        renderRecordingSummary();
+        renderSavedSessions();
         refreshMicDevices(false);
       })();
     </script>
