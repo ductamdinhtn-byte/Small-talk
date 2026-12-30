@@ -866,6 +866,7 @@
 
       <div class="topbar-group">
         <button type="button" class="btn btn-primary" id="micBtn">🎤 Bắt đầu nói (vi-VN)</button>
+        <button type="button" class="btn" id="quickAudioReadBtn" title="Bật/tắt tự đọc câu nói vào loa kính Lucyd">🔇 Tự đọc</button>
         <button type="button" class="btn" id="lucydBtn" title="Cài đặt kính thông minh Lucyd (Micro, Loa mở tai & Chạm gọng)">👓 Kính Lucyd</button>
         <button type="button" class="btn" id="undoBtn" disabled title="Xóa câu vừa nói">↩ Xóa câu cuối</button>
         <button type="button" class="btn" id="demoBtn">Xem thử</button>
@@ -884,6 +885,7 @@
         <button type="button" class="btn btn-compact" id="mFontUpBtn" aria-label="Tăng cỡ chữ">A+</button>
       </div>
       <div class="mobile-group">
+        <button type="button" class="btn btn-compact" id="mQuickAudioReadBtn" title="Bật/tắt tự đọc qua loa kính Lucyd">🔇</button>
         <button type="button" class="btn btn-compact" id="mLucydBtn" title="Kính thông minh Lucyd">👓</button>
         <button type="button" class="btn btn-compact" id="mThemeCycleBtn" title="Đổi giao diện Tối / Sáng / Vàng-Đen">
           🌙 Tối
@@ -1154,6 +1156,22 @@
           </div>
         </div>
 
+        <div class="drawer-section">
+          <span class="drawer-title">3. Nghe trực tiếp giọng nói khi đang nói (Trợ thính / Live Monitor)</span>
+          <div class="toggle-row">
+            <label for="lucydSidetoneToggle">
+              🎧 Nghe trực tiếp giọng nói qua loa kính Lucyd khi đang nói<br />
+              <small style="font-weight:500;color:var(--text-muted)">Khuếch đại trực tiếp âm thanh từ Micro ra loa mở tai kính Lucyd (lưu ý: Bluetooth có độ trễ nhẹ ~0.1 giây; giữ âm lượng vừa phải để tránh hú).</small>
+            </label>
+            <input type="checkbox" id="lucydSidetoneToggle" />
+          </div>
+          <div class="drawer-row">
+            <span style="font-size:15px;font-weight:700">Âm lượng trực tiếp:</span>
+            <input type="range" id="lucydSidetoneGainSlider" class="font-slider" style="flex:1" min="0.4" max="2.5" step="0.1" value="1.2" />
+            <span class="font-readout" id="lucydSidetoneGainValue">120%</span>
+          </div>
+        </div>
+
         <div class="guide-tip">
           <strong>Cách kết nối kính Lucyd nhanh:</strong><br />
           1. Ghép Bluetooth kính <strong>Lucyd Lyte / Lucyd Armor</strong> trong <em>Cài đặt → Bluetooth</em> trên iPhone hoặc Mac.<br />
@@ -1262,6 +1280,8 @@
           micStatusNote: document.getElementById('micStatusNote'),
           lucydBtn: document.getElementById('lucydBtn'),
           mLucydBtn: document.getElementById('mLucydBtn'),
+          quickAudioReadBtn: document.getElementById('quickAudioReadBtn'),
+          mQuickAudioReadBtn: document.getElementById('mQuickAudioReadBtn'),
           mOpenLucydFromDrawerBtn: document.getElementById('mOpenLucydFromDrawerBtn'),
           lucydModal: document.getElementById('lucydModal'),
           closeLucydBtn: document.getElementById('closeLucydBtn'),
@@ -1274,6 +1294,9 @@
           lucydRateValue: document.getElementById('lucydRateValue'),
           lucydTestSpeakerBtn: document.getElementById('lucydTestSpeakerBtn'),
           lucydStopSpeakBtn: document.getElementById('lucydStopSpeakBtn'),
+          lucydSidetoneToggle: document.getElementById('lucydSidetoneToggle'),
+          lucydSidetoneGainSlider: document.getElementById('lucydSidetoneGainSlider'),
+          lucydSidetoneGainValue: document.getElementById('lucydSidetoneGainValue'),
           iphoneGuideBtn: document.getElementById('iphoneGuideBtn'),
           emptyIphoneBtn: document.getElementById('emptyIphoneBtn'),
           iphoneGuideModal: document.getElementById('iphoneGuideModal'),
@@ -1360,6 +1383,12 @@
         let lucydAutoRecord = safeLoad('lt_lucyd_autorecord', true) !== false;
         let rawAudioRecordEnabled = Boolean(safeLoad('lt_raw_audio_rec', false));
         let lucydSpeechRate = Number(safeLoad('lt_lucyd_rate', 0.85)) || 0.85;
+        let lucydSidetoneEnabled = Boolean(safeLoad('lt_lucyd_sidetone', false));
+        let lucydSidetoneGain = Number(safeLoad('lt_lucyd_sidetone_gain', 1.2)) || 1.2;
+        let sidetoneStream = null;
+        let sidetoneCtx = null;
+        let sidetoneGainNode = null;
+        let ttsUnlocked = false;
         let lucydDetectedLabel = '';
         let prevLucydConnected = false;
         let silentAnchorAudio = null;
@@ -1562,6 +1591,75 @@
           window.speechSynthesis.onvoiceschanged = () => pickVoiceForLang(currentLangCode);
         }
 
+        function unlockTtsForSafari() {
+          if (ttsUnlocked || !('speechSynthesis' in window)) return;
+          try {
+            const silent = new SpeechSynthesisUtterance(' ');
+            silent.volume = 0;
+            silent.rate = 2;
+            window.speechSynthesis.speak(silent);
+            ttsUnlocked = true;
+          } catch {}
+        }
+
+        function stopSidetoneMonitor() {
+          if (sidetoneStream) {
+            sidetoneStream.getTracks().forEach((t) => t.stop());
+            sidetoneStream = null;
+          }
+          if (sidetoneCtx) {
+            try { sidetoneCtx.close(); } catch {}
+            sidetoneCtx = null;
+          }
+          sidetoneGainNode = null;
+        }
+
+        async function startSidetoneMonitor() {
+          stopSidetoneMonitor();
+          if (!lucydSidetoneEnabled) return;
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showToast('Trình duyệt không hỗ trợ nghe trực tiếp từ Micro.');
+            return;
+          }
+          try {
+            const audioOpts = {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true,
+            };
+            if (selectedMicId && selectedMicId !== 'default') {
+              audioOpts.deviceId = { ideal: selectedMicId };
+            }
+            sidetoneStream = await navigator.mediaDevices.getUserMedia({ audio: audioOpts });
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            sidetoneCtx = new Ctx();
+            if (sidetoneCtx.state === 'suspended') {
+              await sidetoneCtx.resume().catch(() => {});
+            }
+            const source = sidetoneCtx.createMediaStreamSource(sidetoneStream);
+            const compressor = sidetoneCtx.createDynamicsCompressor();
+            compressor.threshold.value = -24;
+            compressor.knee.value = 18;
+            compressor.ratio.value = 6;
+            compressor.attack.value = 0.005;
+            compressor.release.value = 0.15;
+
+            sidetoneGainNode = sidetoneCtx.createGain();
+            sidetoneGainNode.gain.value = Math.min(2.5, Math.max(0.4, lucydSidetoneGain));
+
+            source.connect(compressor);
+            compressor.connect(sidetoneGainNode);
+            sidetoneGainNode.connect(sidetoneCtx.destination);
+            showToast('🎧 Đang phát giọng nói trực tiếp vào loa kính Lucyd!');
+          } catch {
+            lucydSidetoneEnabled = false;
+            safeSave('lt_lucyd_sidetone', false);
+            updateLucydButtonsUi();
+            showToast('Không thể bật nghe trực tiếp Micro — hãy đảm bảo đã cho phép quyền Micro.');
+          }
+        }
+
         function speakIntoLucyd(text, { announcePrefix = '', pauseMic = true, langOverride = null } = {}) {
           if (!('speechSynthesis' in window)) {
             showToast('Trình duyệt không hỗ trợ đọc giọng nói.');
@@ -1579,31 +1677,40 @@
             }
           }
 
-          try {
-            const targetLang = langOverride || currentLangCode;
-            window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(fullText);
-            utter.lang = targetLang;
-            utter.rate = Math.min(1.25, Math.max(0.65, lucydSpeechRate));
-            utter.volume = 1.0;
-            const voice = pickVoiceForLang(targetLang);
-            if (voice) utter.voice = voice;
+          const doSpeak = () => {
+            try {
+              const targetLang = langOverride || currentLangCode;
+              window.speechSynthesis.cancel();
+              const utter = new SpeechSynthesisUtterance(fullText);
+              utter.lang = targetLang;
+              utter.rate = Math.min(1.25, Math.max(0.65, lucydSpeechRate));
+              utter.volume = 1.0;
+              const voice = pickVoiceForLang(targetLang);
+              if (voice) utter.voice = voice;
 
-            const finish = () => {
-              if (pausedMicForTts) {
-                pausedMicForTts = false;
-                if (active) {
-                  setTimeout(() => {
-                    if (active) startSpeech(true);
-                  }, 220);
+              const finish = () => {
+                if (pausedMicForTts) {
+                  pausedMicForTts = false;
+                  if (active) {
+                    setTimeout(() => {
+                      if (active) startSpeech(true);
+                    }, 220);
+                  }
                 }
-              }
-            };
-            utter.onend = finish;
-            utter.onerror = finish;
-            window.speechSynthesis.speak(utter);
-          } catch {
-            pausedMicForTts = false;
+              };
+              utter.onend = finish;
+              utter.onerror = finish;
+              window.speechSynthesis.speak(utter);
+            } catch {
+              pausedMicForTts = false;
+            }
+          };
+
+          // Brief pause on iOS Safari after stopping mic lets Bluetooth HFP route audio cleanly to Lucyd speakers
+          if (shouldResumeMic && isIOS) {
+            setTimeout(doSpeak, 180);
+          } else {
+            doSpeak();
           }
         }
 
@@ -1956,7 +2063,7 @@
         }
 
         function updateLucydButtonsUi() {
-          const isEngaged = Boolean(lucydDetectedLabel || lucydTouchEnabled || lucydAutoRead);
+          const isEngaged = Boolean(lucydDetectedLabel || lucydTouchEnabled || lucydAutoRead || lucydSidetoneEnabled);
           els.lucydBtn.classList.toggle('lucyd-active-btn', isEngaged);
           els.mLucydBtn.classList.toggle('lucyd-active-btn', isEngaged);
           els.lucydBtn.textContent = lucydDetectedLabel
@@ -1964,11 +2071,19 @@
             : isEngaged
               ? '👓 Lucyd (Đang bật)'
               : '👓 Kính Lucyd';
+          els.quickAudioReadBtn.classList.toggle('lucyd-active-btn', lucydAutoRead);
+          els.quickAudioReadBtn.textContent = lucydAutoRead ? '🔊 Tự đọc: Bật' : '🔇 Tự đọc';
+          els.mQuickAudioReadBtn.classList.toggle('lucyd-active-btn', lucydAutoRead);
+          els.mQuickAudioReadBtn.textContent = lucydAutoRead ? '🔊' : '🔇';
+
           els.lucydTouchToggle.checked = lucydTouchEnabled;
           els.lucydChimeToggle.checked = lucydChimeEnabled;
           els.lucydAutoReadToggle.checked = lucydAutoRead;
           els.lucydRateSlider.value = String(lucydSpeechRate);
           els.lucydRateValue.textContent = lucydSpeechRate.toFixed(2) + '×';
+          els.lucydSidetoneToggle.checked = lucydSidetoneEnabled;
+          els.lucydSidetoneGainSlider.value = String(lucydSidetoneGain);
+          els.lucydSidetoneGainValue.textContent = Math.round(lucydSidetoneGain * 100) + '%';
         }
 
         function enableLucydTempleControls(enable) {
@@ -2475,8 +2590,10 @@
           setMicUi(true);
           startRecTimer();
           if (!silentResume) {
+            unlockTtsForSafari();
             playEarChime('on');
             startRawAudioRecording();
+            if (lucydSidetoneEnabled) startSidetoneMonitor();
           }
           updateLucydMediaMetadata();
 
@@ -2589,6 +2706,7 @@
             setMicUi(false);
             stopRecTimer();
             stopRawAudioRecording();
+            stopSidetoneMonitor();
             playEarChime('off');
             updateLucydMediaMetadata();
             stopVuMonitor();
@@ -2657,12 +2775,51 @@
           safeSave('lt_lucyd_chime', lucydChimeEnabled);
           if (lucydChimeEnabled) playEarChime('on');
         });
+        function toggleQuickAutoRead() {
+          unlockTtsForSafari();
+          lucydAutoRead = !lucydAutoRead;
+          safeSave('lt_lucyd_autoread', lucydAutoRead);
+          updateLucydButtonsUi();
+          if (lucydAutoRead) {
+            const lang = getCurrentLang();
+            speakIntoLucyd(lang.testPhrase, { pauseMic: false, langOverride: lang.code });
+            showToast('🔊 Đã bật tự động đọc vào loa kính Lucyd!');
+          } else {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            showToast('🔇 Đã tắt tự động đọc.');
+          }
+        }
+
+        els.quickAudioReadBtn.addEventListener('click', toggleQuickAutoRead);
+        els.mQuickAudioReadBtn.addEventListener('click', toggleQuickAutoRead);
+
         els.lucydAutoReadToggle.addEventListener('change', (e) => {
+          unlockTtsForSafari();
           lucydAutoRead = e.target.checked;
           safeSave('lt_lucyd_autoread', lucydAutoRead);
           updateLucydButtonsUi();
           if (lucydAutoRead) {
-            speakIntoLucyd('Đã bật tự động đọc qua kính Lucyd', { pauseMic: false });
+            const lang = getCurrentLang();
+            speakIntoLucyd(lang.testPhrase, { pauseMic: false, langOverride: lang.code });
+          }
+        });
+        els.lucydSidetoneToggle.addEventListener('change', (e) => {
+          lucydSidetoneEnabled = e.target.checked;
+          safeSave('lt_lucyd_sidetone', lucydSidetoneEnabled);
+          updateLucydButtonsUi();
+          if (lucydSidetoneEnabled) {
+            startSidetoneMonitor();
+          } else {
+            stopSidetoneMonitor();
+            showToast('Đã tắt nghe giọng nói trực tiếp.');
+          }
+        });
+        els.lucydSidetoneGainSlider.addEventListener('input', (e) => {
+          lucydSidetoneGain = Number(e.target.value) || 1.2;
+          els.lucydSidetoneGainValue.textContent = Math.round(lucydSidetoneGain * 100) + '%';
+          safeSave('lt_lucyd_sidetone_gain', lucydSidetoneGain);
+          if (sidetoneGainNode) {
+            sidetoneGainNode.gain.value = Math.min(2.5, Math.max(0.4, lucydSidetoneGain));
           }
         });
         els.lucydRateSlider.addEventListener('input', (e) => {
